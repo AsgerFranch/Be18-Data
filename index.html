@@ -428,6 +428,37 @@
     .svg-container { width: 100%; overflow-x: auto; }
     .svg-container svg { width: 100%; height: auto; display: block; }
 
+    .panel-export-bar {
+      display: none;
+      align-items: center;
+      justify-content: flex-end;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: -6px;
+      margin-bottom: -4px;
+    }
+    .panel-export-label {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      color: var(--text-muted);
+      margin-right: 2px;
+    }
+    .btn-panel-exp {
+      font-family: var(--font-mono);
+      font-size: 9.5px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 3px;
+      border: 1px solid var(--border-light);
+      background: #ffffff;
+      color: var(--text-secondary);
+      cursor: pointer;
+    }
+    .btn-panel-exp:hover {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
     .planche-footer {
       border-top: 1px solid var(--border-light);
       padding-top: 12px;
@@ -450,11 +481,7 @@
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
-      position: sticky;
-      top: -12px;
-      z-index: 4;
-      background: rgba(255, 255, 255, 0.96);
-      padding: 8px 0;
+      padding: 4px 0 10px 0;
       border-bottom: 1px solid var(--border-light);
     }
     .inspector-jump {
@@ -832,7 +859,7 @@
       <input type="file" id="fileInput" accept=".bexml,.xml,.be18" multiple style="display:none" />
       <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
         <div class="dropzone-title">Træk .bexml og/eller *_res.xml hertil</div>
-        <div class="dropzone-sub">Understøtter enkeltfil eller parret import (f.eks. Ny Be18 - Kopi.bexml + Ny Be18 - Kopi_res.xml)</div>
+        <div class="dropzone-sub">Tip: For 100 % eksakte Be18-rapporttal, eksportér *_res.xml i Be18 (Filer → Eksporter resultater) og træk begge filer ind samlet.</div>
       </div>
       <div id="importStatusToast" class="status-toast"></div>
       <div class="btn-row-2">
@@ -871,7 +898,7 @@
           <span class="bexml-row-val" id="roInstTab">—</span>
         </div>
         <div class="bexml-row">
-          <span class="bexml-row-label">Særlige kilder (VP / Solv. / PV):</span>
+          <span class="bexml-row-label">Særlige kilder:</span>
           <span class="bexml-row-val" id="roSaerlige">—</span>
         </div>
         <div class="bexml-row">
@@ -933,16 +960,12 @@
     <div class="section-block">
       <div class="section-header">05 // VISNINGSVALG &amp; FARVETEMA</div>
       <label class="checkbox-row">
-        <input type="checkbox" id="chkShowUnutilized" checked onchange="updateModel()" />
-        <span>Vis ikke-udnyttet sol/intern varme (udluftet)</span>
+        <input type="checkbox" id="chkShowUnutilized" onchange="updateModel()" />
+        <span>Vis udluftet sommeroverskud i varmebalance</span>
       </label>
       <label class="checkbox-row">
         <input type="checkbox" id="chkShowPVExport" checked onchange="updateModel()" />
-        <span>Vis solcelle-overskud i Sankey</span>
-      </label>
-      <label class="checkbox-row">
-        <input type="checkbox" id="chkShowMonthly" checked onchange="updateModel()" />
-        <span>Vis 12-måneders balance nederst på planchen</span>
+        <span>Vis solcelle-overskud i elbalance</span>
       </label>
       <select id="themeSelect" onchange="updateModel()" style="margin-top:4px;">
         <option value="nordic_terracotta" selected>Nordic Terracotta (Standard)</option>
@@ -958,16 +981,16 @@
     <header class="topbar">
       <div class="topbar-nav-row">
         <div class="tab-pill-bar">
-          <button class="tab-btn active" onclick="switchTab('01', this)">01 // SANKEY ENERGIBALANCE</button>
-          <button class="tab-btn" onclick="switchTab('02', this)">02 // SOLCELLER, SOLFANGER &amp; SOLINDFALD</button>
-          <button class="tab-btn" onclick="switchTab('03', this)">03 // MÅNEDLIG BALANCE (12 MDR)</button>
-          <button class="tab-btn" onclick="switchTab('04', this)">04 // KOMPLET BEXML MODEL-OVERSIGT</button>
+          <button class="tab-btn active" onclick="switchTab('01', this)">01 // ENERGIRAMME &amp; BALANCE</button>
+          <button class="tab-btn" onclick="switchTab('02', this)">02 // KLIMASKÆRM &amp; SOL</button>
+          <button class="tab-btn" onclick="switchTab('03', this)">03 // ÅRSPROFIL (12 MDR)</button>
+          <button class="tab-btn" onclick="switchTab('04', this)">04 // DATA &amp; BE18 SKEMA</button>
           <button class="tab-btn tab-highlight" onclick="switchTab('05', this)">05 // EKSTRA SOLCELLER (TI-BEREGNER)</button>
         </div>
 
         <div class="export-actions">
-          <button class="btn-export" onclick="exportSVG()">↓ EKSPORTER SVG (ILLUSTRATOR)</button>
-          <button class="btn-export" onclick="exportPNG()">↓ GEM PLANCHE (.PNG)</button>
+          <button class="btn-export" onclick="exportSVG()">↓ EKSPORTER SVG</button>
+          <button class="btn-export" onclick="exportPNG()">↓ GEM 3× PNG</button>
         </div>
       </div>
 
@@ -982,7 +1005,7 @@
         </div>
 
         <div class="kpi-item">
-          <div class="kpi-label">NETTO VARMEBEHOV (RUM // VBV)</div>
+          <div class="kpi-label">VARMEBEHOV (RUM // VBV)</div>
           <div class="kpi-val-row">
             <span class="kpi-value" id="kpiValNetto">—</span>
             <span class="kpi-badge neutral" id="kpiBadgeNetto">kWh/m² år</span>
@@ -990,7 +1013,7 @@
         </div>
 
         <div class="kpi-item">
-          <div class="kpi-label" id="kpiLabelSupply">VARMEPUMPE YDELSE (RUM + VBV)</div>
+          <div class="kpi-label" id="kpiLabelSupply">VARMEFORSYNING</div>
           <div class="kpi-val-row">
             <span class="kpi-value" id="kpiValSupply">—</span>
             <span class="kpi-badge neutral" id="kpiBadgeSupply">—</span>
@@ -998,7 +1021,7 @@
         </div>
 
         <div class="kpi-item">
-          <div class="kpi-label">SOLCELLER &amp; SOLVARME (YDELSE)</div>
+          <div class="kpi-label" id="kpiLabelTilskud">SOLENERGI (AKTIV)</div>
           <div class="kpi-val-row">
             <span class="kpi-value" id="kpiValTilskud">—</span>
             <span class="kpi-badge ok" id="kpiBadgeTilskud">—</span>
@@ -1222,6 +1245,9 @@
             </div>
           </div>
         </div>
+
+        <!-- PER-PANEL EXPORT BAR (Tabs 01–03) -->
+        <div class="panel-export-bar" id="panelExportBar"></div>
 
         <!-- SVG RENDER CONTAINER -->
         <div class="svg-container" id="svgContainer"></div>
@@ -2977,16 +3003,16 @@
       const has_btype = getTagText(bldg, 'has_btype', '.FTYPE.');
       const basic_heat_supply = getTagText(bldg, 'basic_heat_supply', '.SUP_DISTRICT.');
 
-      // 1) OPAQUE_CONST
+      // 1) OPAQUE_CONST (filtrér tomme 0 m² rækker uden navn fra)
       const opaqueList = Array.from(doc.getElementsByTagName('OPAQUE_CONST')).map(el => {
         const area = getTagNum(el, 'area', 0);
         const u = getTagNum(el, 'u', 0);
         const b = getTagNum(el, 'has_b', 1);
         return {
-          id: getTagText(el, 'id', 'Opak konstruktion'),
+          id: getTagText(el, 'id', ''),
           area, u, b, ua: area * u * b
         };
-      });
+      }).filter(o => o.area > 0 || o.id !== '').map(o => ({ ...o, id: o.id || 'Opak konstruktion' }));
 
       // 2) COLD_BRIDGE
       const coldBridgeList = Array.from(doc.getElementsByTagName('COLD_BRIDGE')).map(el => {
@@ -3123,10 +3149,11 @@
         closed_summer: getTagText(heatTubeEl, 'closed_summer', '.T.') === '.T.'
       };
 
-      // 7) VARMTVANDSSYSTEM (DHW_SYSTEM, DHW_TANK, DHW_PIPE)
+      // 7) VARMTVANDSSYSTEM (DHW_SYSTEM, DHW_TANK, DHW_PIPE — kun rør hvis faktisk linket fra DHW_TANK)
       const dhwSysEl = doc.getElementsByTagName('DHW_SYSTEM')[0];
       const dhwTankEl = doc.getElementsByTagName('DHW_TANK')[0];
-      const dhwPipeEl = doc.getElementsByTagName('DHW_PIPE')[0];
+      const dhwPipeRef = getTagText(dhwTankEl, 'has_dhw_pipe', '').trim();
+      const dhwPipeEl = (dhwPipeRef && dhwPipeRef !== '$') ? (ridMap[dhwPipeRef] || null) : null;
       const dhw = {
         sysId: getTagText(dhwSysEl, 'id', 'Beholder med varmespiral'),
         consumption: getTagNum(dhwSysEl, 'consumption', 250),
@@ -3139,11 +3166,11 @@
         solar_heat: getTagText(dhwTankEl, 'solar_heat', '.F.') === '.T.',
         has_el_heat: getTagText(dhwTankEl, 'has_el_heat', '.DHW_N.'),
         eff: getTagNum(dhwTankEl, 'eff', 6),
-        pipeId: getTagText(dhwPipeEl, 'id', 'Rør mellem VP inde- og udedel'),
-        tube_name: getTagText(dhwPipeEl, 'tube_name', "Varmerør 3/4''"),
-        tube_len: getTagNum(dhwPipeEl, 'tube_len', 8),
-        tube_psi: getTagNum(dhwPipeEl, 'tube_psi', 0.05),
-        tube_b: getTagNum(dhwPipeEl, 'tube_b', 0)
+        pipeId: dhwPipeEl ? getTagText(dhwPipeEl, 'id', 'Tilslutningsrør') : '',
+        tube_name: dhwPipeEl ? getTagText(dhwPipeEl, 'tube_name', '') : '',
+        tube_len: dhwPipeEl ? getTagNum(dhwPipeEl, 'tube_len', 0) : 0,
+        tube_psi: dhwPipeEl ? getTagNum(dhwPipeEl, 'tube_psi', 0) : 0,
+        tube_b: dhwPipeEl ? getTagNum(dhwPipeEl, 'tube_b', 0) : 0
       };
 
       // 8) FORSYNINGSANLÆG: BOILER, D_H_EXCH, HEAT_PUMP, SUP_ROOM_HEAT, HEATER_EL/GAS, COOLING
@@ -3665,7 +3692,15 @@
       let internApparatM2 = 0;
       let freeGainsTotalM2 = 0;
       let totalSCAreaM2 = 0;
+      let baseSupplyName = 'Fjernvarme';
+      let roomSupplyName = 'Fjernvarme';
+      let dhwSupplyName = 'Fjernvarme';
       let supplyName = 'Fjernvarme';
+      let hpMode = 'off';
+      let hpServesRoom = false;
+      let hpServesDhw = false;
+      let envelopeBreakdown = [];
+      let windowBalance = [];
       let hpYieldRoomM2 = 0, hpYieldDHWM2 = 0, hpYieldTotalM2 = 0;
       let backupHeatRoomM2 = 0, backupHeatDHWM2 = 0;
       let hpElRoomM2 = 0, hpElDHWM2 = 0, hpElTotalM2 = 0;
@@ -3679,8 +3714,9 @@
       let utilizedSolfanger = 0, scSpaceHeatM2 = 0, scDhwHeatM2 = 0, remDHWDemandM2 = 0;
       let scCalculated = [];
       let deliveredHeatM2 = 0, bidragVarmeM2 = 0, bidragElDriftM2 = 0, weightedElContributionM2 = 0;
-      let limitBR18 = 30.0 + (1000.0 / area);
-      const limitLowEnergy = 27.0;
+      const isNonRes = d && /\.(CTYPE|OTYPE|KTYPE)\./i.test(d.has_btype || '');
+      let limitBR18 = (isNonRes ? 41.0 : 30.0) + (1000.0 / area);
+      const limitLowEnergy = isNonRes ? 33.0 : 27.0;
       let totalPrimaryEnergy = 0;
       let monthly = [];
 
@@ -3754,24 +3790,50 @@
             : (h / 8760.0)
         );
 
-        // 5) FORSYNINGS- & EL-PARAMETRE (VARMEPUMPE / FJERNVARME / KEDEL / EL)
+        // 5) FORSYNINGS- & EL-PARAMETRE (VARMEPUMPE .VP_ROOM./.VP_DHW./.VP_COMB. / FJERNVARME / KEDEL / EL)
         let hpRoomCoverageFrac = 0;
         let hpDhwCoverageFrac = 0;
         let effBoil = (d.boiler.exists && d.boiler.nom_eff > 0) ? Math.max(0.75, d.boiler.full_ngn) : 1.0;
 
-        if (d.flags.heatpump) {
-          supplyName = d.heatPump.id || 'Varmepumpe';
-          const dimPeakKw = ((hTrTotal + hVeTotal) * (d.th_heat - d.tu)) / 1000;
-          hpRoomCoverageFrac = d.heatPump.room.nom_eff >= dimPeakKw * 0.90
-            ? Math.min(1.0, d.heatPump.a_frac)
-            : Math.min(1.0, d.heatPump.a_frac * Math.max(0.75, 1.0 - 0.12 * ((dimPeakKw - d.heatPump.room.nom_eff) / Math.max(0.5, dimPeakKw))));
-          hpDhwCoverageFrac = Math.min(1.0, d.heatPump.a_frac);
-        } else if (d.basic_heat_supply === '.SUP_DISTRICT.') {
-          supplyName = 'Fjernvarme';
+        if (d.basic_heat_supply === '.SUP_DISTRICT.') {
+          baseSupplyName = 'Fjernvarme';
         } else if (d.basic_heat_supply === '.SUP_EL.' || d.basic_heat_supply === '.SUP_NONE.' || !d.boiler.exists || d.boiler.nom_eff <= 0) {
-          supplyName = 'El-opvarmning';
+          baseSupplyName = 'El-opvarmning';
         } else {
-          supplyName = d.boiler.id || 'Naturgaskedel';
+          baseSupplyName = d.boiler.id || 'Kedel';
+        }
+
+        if (d.flags.heatpump) {
+          const hpType = (d.heatPump.has_type || '.VP_COMB.').toUpperCase();
+          hpServesRoom = (hpType === '.VP_ROOM.' || hpType === '.VP_COMB.' || hpType === '');
+          hpServesDhw = (hpType === '.VP_DHW.' || hpType === '.VP_COMB.');
+          hpMode = (hpServesRoom && hpServesDhw) ? 'comb' : (hpServesRoom ? 'room' : 'dhw');
+
+          if (hpServesRoom) {
+            const dimPeakKw = ((hTrTotal + hVeTotal) * (d.th_heat - d.tu)) / 1000;
+            hpRoomCoverageFrac = d.heatPump.room.nom_eff >= dimPeakKw * 0.90
+              ? Math.min(1.0, d.heatPump.a_frac)
+              : Math.min(1.0, d.heatPump.a_frac * Math.max(0.75, 1.0 - 0.12 * ((dimPeakKw - d.heatPump.room.nom_eff) / Math.max(0.5, dimPeakKw))));
+          }
+          if (hpServesDhw) {
+            hpDhwCoverageFrac = Math.min(1.0, d.heatPump.a_frac);
+          }
+        }
+
+        const hpLabel = d.heatPump.id || 'Varmepumpe';
+        roomSupplyName = hpServesRoom ? hpLabel : baseSupplyName;
+        dhwSupplyName = hpServesDhw
+          ? hpLabel
+          : (d.dhw.has_el_heat === '.DHW_A.' ? 'El-patron' : baseSupplyName);
+
+        if (hpMode === 'comb') {
+          supplyName = hpLabel;
+        } else if (hpMode === 'room') {
+          supplyName = `${hpLabel} (rum) + ${dhwSupplyName} (VBV)`;
+        } else if (hpMode === 'dhw') {
+          supplyName = `${baseSupplyName} (rum) + ${hpLabel} (VBV)`;
+        } else {
+          supplyName = baseSupplyName;
         }
 
         const distPumpW = d.flags.heat_dist ? d.pumps.reduce((acc, p) => acc + p.pnom * p.fp * p.no, 0) : 0;
@@ -3780,13 +3842,14 @@
         const scAutoElYearM2 = activeScUnits.reduce((acc, u) => acc + ((u.stand_by * 8760) / 1000) / area, 0);
         const fansElYearM2 = d.ventList.reduce((acc, v) => acc + v.fanElKwhYear, 0) / area;
         const dhExchAutoElM2 = d.basic_heat_supply === '.SUP_DISTRICT.' ? ((d.dhExch.auto_stb * 8.76) / area) : 0;
-        const boilerAutoElM2 = (!d.flags.heatpump && d.basic_heat_supply !== '.SUP_DISTRICT.' && d.boiler.exists && d.boiler.nom_eff > 0)
+        const boilerAutoElM2 = ((!hpServesRoom || !hpServesDhw) && d.basic_heat_supply !== '.SUP_DISTRICT.' && d.boiler.exists && d.boiler.nom_eff > 0)
           ? ((d.boiler.auto_stb * 8.76) / area) : 0;
 
         // 6) MÅNED-FOR-MÅNED SBI 213 ENERGIBALANCE (JAN–DEC)
         const scUnitUtilTotals = new Array(d.scUnits.length).fill(0);
         const scUnitRawTotals = new Array(d.scUnits.length).fill(0);
         let totalHeatingHours = 0;
+        let heatingDegHours = 0;
 
         const mPre = MONTHS.map((mName, i) => {
           const hrs = MONTH_HOURS[i];
@@ -3836,6 +3899,7 @@
           const mVbehov = mVbehovRaw * fOpv;
           const mHeatingHrs = hrs * fOpv;
           totalHeatingHours += mHeatingHrs;
+          heatingDegHours += dT * mHeatingHrs;
 
           const mNetSpace = mVbehov + mVFHydronic;
           const mUtilGains = mVbehov > 0
@@ -3872,7 +3936,7 @@
             });
           }
 
-          // Forsyningsvarme: Rumvarme (Sup. el / VP / Fjernvarme / Kedel / El-paneler)
+          // Forsyningsvarme: Rumvarme (Sup. el / VP kun hvis hpServesRoom / Fjernvarme / Kedel / El-paneler)
           let mHpRoom = 0, mHpDHW = 0, mBackupRoom = 0, mBackupDHW = 0;
           let mHpElRoom = 0, mHpElDHW = 0;
           let mDirectElRoom = 0, mDirectElDhw = 0;
@@ -3883,7 +3947,7 @@
             mDirectElRoom += mSpaceToCover * fSup;
             mSpaceToCover = Math.max(0, mSpaceToCover * (1.0 - fSup));
           }
-          if (d.flags.heatpump) {
+          if (hpServesRoom) {
             mHpRoom = mSpaceToCover * hpRoomCoverageFrac;
             const uncovSpace = Math.max(0, mSpaceToCover - mHpRoom);
             if (d.basic_heat_supply === '.SUP_EL.' || d.basic_heat_supply === '.SUP_NONE.') {
@@ -3899,14 +3963,14 @@
             mBackupRoom = mSpaceToCover / effBoil;
           }
 
-          // Forsyningsvarme: VBV (Decentral el/gas, VP, Central el-patron .DHW_A./.DHW_S., Fjernvarme, Kedel)
+          // Forsyningsvarme: VBV (Decentral el/gas, VP kun hvis hpServesDhw, Central el-patron, Fjernvarme, Kedel)
           const decElFrac = (d.heaterEl && d.heaterEl.dhw_frac > 0) ? Math.min(1.0, d.heaterEl.dhw_frac) : 0;
           const decGasFrac = (d.heaterGas && d.heaterGas.dhw_frac > 0) ? Math.min(1.0 - decElFrac, d.heaterGas.dhw_frac) : 0;
           if (decElFrac > 0) mDirectElDhw += mRemDHW * decElFrac;
           if (decGasFrac > 0) mBackupDHW += (mRemDHW * decGasFrac) / Math.max(0.5, d.heaterGas.ny || 0.8);
           const mCentralRemDHW = Math.max(0, mRemDHW * (1.0 - decElFrac - decGasFrac));
 
-          if (d.flags.heatpump) {
+          if (hpServesDhw) {
             mHpDHW = mCentralRemDHW * hpDhwCoverageFrac;
             const uncovDhw = Math.max(0, mCentralRemDHW - mHpDHW);
             if (d.dhw.has_el_heat === '.DHW_A.') {
@@ -3924,22 +3988,24 @@
             mBackupDHW += mCentralRemDHW / effBoil;
           }
 
-          if (d.flags.heatpump) {
+          if (hpServesRoom) {
             const copRoomM = d.heatPump.room.type_cold === '.VP_J.'
               ? Math.max(1.2, (d.heatPump.room.nom_cop || 3.7) * (1.022 + 0.008 * Math.max(0, tOut)))
               : Math.max(1.2, (d.heatPump.room.nom_cop || 3.7) * ((d.heatPump.room.temp_warm - d.heatPump.room.temp_cold) / Math.max(18, d.heatPump.room.temp_warm - tOut)));
+            mHpElRoom = (mHpRoom / copRoomM) + ((d.heatPump.room.auto_stb * 24 * MONTH_DAYS[i]) / 1000.0) / area;
+          }
+          if (hpServesDhw) {
             const copDhwM = d.heatPump.dhw.type_cold === '.VP_U.'
               ? Math.max(1.2, (d.heatPump.dhw.nom_cop || 3.7) * ((d.heatPump.dhw.temp_warm - d.heatPump.dhw.temp_cold) / Math.max(25, 57 - tOut)))
               : Math.max(1.2, (d.heatPump.dhw.nom_cop || 3.7) * ((d.heatPump.dhw.temp_warm - d.heatPump.dhw.temp_cold) / Math.max(25, 57 - d.heatPump.dhw.temp_cold)));
-
-            mHpElRoom = (mHpRoom / copRoomM) + ((d.heatPump.room.auto_stb * 24 * MONTH_DAYS[i]) / 1000.0) / area;
             mHpElDHW = (mHpDHW / copDhwM) + ((d.heatPump.dhw.auto_stb * 24 * MONTH_DAYS[i]) / 1000.0) / area;
           }
 
           // Fjernvarmeveksler tomgangstab & nyttiggjort varmetab (T16)
           let mExchGross = 0, mExchRec = 0, mExchNet = 0;
           if (d.basic_heat_supply === '.SUP_DISTRICT.' && d.dhExch && d.dhExch.heat_loss > 0) {
-            mExchGross = ((d.dhExch.heat_loss * 26.3 * mHeatingHrs) / 1000.0) / area;
+            const exchHrs = mBackupDHW > 0.02 ? hrs : mHeatingHrs;
+            mExchGross = ((d.dhExch.heat_loss * 26.3 * exchHrs) / 1000.0) / area;
             if ((mBackupRoom + mBackupDHW) > 0.02 && d.dhExch.b_factor < 1.0) {
               mExchRec = mExchGross * (1.0 - Math.max(0, d.dhExch.b_factor)) * mEta;
             }
@@ -4020,10 +4086,64 @@
             mUtilSol: p.mUtilSol, mUtilGains: p.mUtilGains, mUnutilGains: p.mUnutilGains,
             mNetSpace: p.mNetSpace, mVFHydronic: p.mVFHydronic, mVGVNedreg: p.mVGVNedreg,
             mDHWGross: p.mDHWGross, mSolfanger: p.mSolfanger, mRemDHW: p.mRemDHW,
+            mSupplyRoom: p.mHpRoom + p.mBackupRoom + p.mDirectElRoom,
+            mSupplyDHW: p.mHpDHW + p.mBackupDHW + p.mDirectElDhw,
             mSupplyHeat: p.mHpRoom + p.mHpDHW + p.mBackupRoom + p.mBackupDHW + p.mDirectElRoom + p.mDirectElDhw,
             mTotalHeatDemand: p.mSpaceLoss + p.mVFHydronic + p.mDHWGross,
             mHpEl, mDirectEl, mAuxEl, mTotalEl,
             mPV, mPVSelf, mPVExport, mGridBuy
+          };
+        });
+
+        // Klimaskærms-opdeling (W/K) og vindues-energibalance til arkitekturrapport (Tab 02)
+        envelopeBreakdown = [
+          ...d.opaqueList.filter(o => o.area > 0 && o.ua > 0.01).map(o => ({
+            id: o.id,
+            detail: `${fmt(o.area, 0)} m² · U ${fmt(o.u, 2)}${o.b < 1 ? ` · b ${fmt(o.b, 1)}` : ''}`,
+            ua: o.ua,
+            kind: 'opaque'
+          }))
+        ];
+        if (uaWindows > 0.01) {
+          const winAreaTot = d.windowList.reduce((a, w) => a + w.area, 0);
+          const avgUWin = winAreaTot > 0 ? (uaWindows / winAreaTot) : 0;
+          envelopeBreakdown.push({
+            id: 'Vinduer (samlet)',
+            detail: `${fmt(winAreaTot, 1)} m² · U ${fmt(avgUWin, 2)}`,
+            ua: uaWindows,
+            kind: 'window'
+          });
+        }
+        if (uaColdBridge > 0.01) {
+          const cbLenTot = d.coldBridgeList.reduce((a, c) => a + c.length, 0);
+          envelopeBreakdown.push({
+            id: 'Kuldebroer (linjetab)',
+            detail: `${fmt(cbLenTot, 0)} m linjelængde`,
+            ua: uaColdBridge,
+            kind: 'bridge'
+          });
+        }
+        if (hVeTotal > 0.01) {
+          const activeVent = d.ventList.filter(v => v.fo > 0);
+          const maxVgv = activeVent.reduce((mx, v) => Math.max(mx, v.nvgv), 0);
+          envelopeBreakdown.push({
+            id: 'Ventilation & infiltration',
+            detail: maxVgv > 0 ? `Infiltration + mek. vent. (${Math.round(maxVgv * 100)} % VGV)` : `Naturlig ventilation & infiltration`,
+            ua: hVeTotal,
+            kind: 'vent'
+          });
+        }
+        envelopeBreakdown.sort((a, b) => b.ua - a.ua);
+
+        const degHrsForWin = Math.max(40000, heatingDegHours || (MONTH_HOURS.reduce((a, h, i) => a + Math.max(0, d.th_heat - T_OUT_BE18[i]) * h, 0) * 0.65));
+        windowBalance = d.windowList.filter(w => w.area > 0).map(w => {
+          const qLossKwh = (w.ua * degHrsForWin) / 1000.0;
+          const qUtilSolKwh = w.qSolKwh * (solPassivM2 > 0 ? (utilizedSolPassiv / solPassivM2) : eta);
+          return {
+            ...w,
+            qLossKwh,
+            qUtilSolKwh,
+            netKwh: qUtilSolKwh - qLossKwh
           };
         });
 
@@ -4052,11 +4172,11 @@
         deliveredHeatM2 = backupHeatRoomM2 + backupHeatDHWM2 + dhExchLossM2;
         bidragVarmeM2 = deliveredHeatM2 * heatPrimaryFactor;
 
-        const pvCreditCappedM2 = Math.min(totalPVKwhM2, 25.0 / 1.9);
+        const pvCreditCappedM2 = Math.min(totalPVKwhM2, totalBuildingElM2 + internApparatM2, 25.0 / 1.9);
         bidragElDriftM2 = totalBuildingElM2 - pvCreditCappedM2;
         weightedElContributionM2 = bidragElDriftM2 * 1.9;
 
-        limitBR18 = 30.0 + (1000.0 / area) + d.add_eframe;
+        limitBR18 = (isNonRes ? 41.0 : 30.0) + (1000.0 / area) + d.add_eframe;
         totalPrimaryEnergy = Math.max(0, bidragVarmeM2 + weightedElContributionM2);
       }
 
@@ -4128,7 +4248,17 @@
         fromResXml: Boolean(RES_DATA),
         resData: RES_DATA,
         area,
+        baseSupplyName,
+        roomSupplyName,
+        dhwSupplyName,
         supplyName,
+        hpMode,
+        hpServesRoom,
+        hpServesDhw,
+        hasSolarThermal: (utilizedSolfanger >= 0.05 || totalSCAreaM2 > 0),
+        hasPV: (totalPVKwhM2 >= 0.05 || totalPVAreaM2 > 0),
+        envelopeBreakdown,
+        windowBalance,
         pvCalculated,
         scCalculated,
         totalPVAreaM2,
@@ -4191,9 +4321,8 @@
         limitLowEnergy,
         monthly,
         ti,
-        showUnutilized: document.getElementById('chkShowUnutilized').checked,
-        showPVExport: document.getElementById('chkShowPVExport').checked,
-        showMonthly: document.getElementById('chkShowMonthly').checked,
+        showUnutilized: Boolean(document.getElementById('chkShowUnutilized')?.checked),
+        showPVExport: Boolean(document.getElementById('chkShowPVExport')?.checked),
         theme: THEMES[document.getElementById('themeSelect').value] || THEMES.nordic_terracotta
       };
 
@@ -4211,22 +4340,37 @@
       m.fromResXml = true;
       m.resData = res;
       const hasBoilerOrDist = (k.covSpaceBoilerMWh > 0 || k.covDhwBoilerMWh > 0);
-      m.supplyName = d
-        ? (d.flags.heatpump
-            ? (d.heatPump.id || 'Varmepumpe')
-            : (d.basic_heat_supply === '.SUP_DISTRICT.'
-                ? 'Fjernvarme'
-                : (d.basic_heat_supply === '.SUP_EL.' || d.basic_heat_supply === '.SUP_NONE.' || !d.boiler.exists || d.boiler.nom_eff <= 0)
-                  ? 'El-opvarmning'
-                  : (d.boiler.id || 'Kedel')))
-        : (k.vpHeatTotalMWh > 0
-            ? 'Varmepumpe'
-            : (!hasBoilerOrDist && (k.elDriftVbvKwh + k.elDriftDirectRoomKwh + k.elDriftDecDhwKwh) > 0)
+      m.baseSupplyName = d
+        ? (d.basic_heat_supply === '.SUP_DISTRICT.'
+            ? 'Fjernvarme'
+            : (d.basic_heat_supply === '.SUP_EL.' || d.basic_heat_supply === '.SUP_NONE.' || !d.boiler.exists || d.boiler.nom_eff <= 0)
               ? 'El-opvarmning'
-              : 'Fjernvarme');
+              : (d.boiler.id || 'Kedel'))
+        : ((!hasBoilerOrDist && (k.elDriftVbvKwh + k.elDriftDirectRoomKwh + k.elDriftDecDhwKwh) > 0) ? 'El-opvarmning' : 'Fjernvarme');
+
+      m.hpServesRoom = k.vpHeatRoomMWh > 0.001;
+      m.hpServesDhw = k.vpHeatDhwMWh > 0.001;
+      m.hpMode = (m.hpServesRoom && m.hpServesDhw) ? 'comb' : (m.hpServesRoom ? 'room' : (m.hpServesDhw ? 'dhw' : 'off'));
+      const hpLabel = (d && d.heatPump && d.heatPump.id) ? d.heatPump.id : 'Varmepumpe';
+      m.roomSupplyName = m.hpServesRoom ? hpLabel : (k.covSpaceBoilerMWh > 0 ? m.baseSupplyName : (k.elDriftDirectRoomKwh > 0 ? 'El-opvarmning' : m.baseSupplyName));
+      m.dhwSupplyName = m.hpServesDhw
+        ? hpLabel
+        : (k.covDhwBoilerMWh > 0
+            ? m.baseSupplyName
+            : ((k.elDriftVbvKwh + k.elDriftDecDhwKwh) > 0 ? 'El-patron' : m.baseSupplyName));
+      if (m.hpMode === 'comb') {
+        m.supplyName = hpLabel;
+      } else if (m.hpMode === 'room') {
+        m.supplyName = `${hpLabel} (rum) + ${m.dhwSupplyName} (VBV)`;
+      } else if (m.hpMode === 'dhw') {
+        m.supplyName = `${m.roomSupplyName} (rum) + ${hpLabel} (VBV)`;
+      } else {
+        m.supplyName = m.baseSupplyName;
+      }
 
       // 1) BR18 Energiramme & Bidrag 1:1 fra _res.xml
-      m.limitBR18 = d ? (30.0 + (1000.0 / area) + d.add_eframe) : (30.0 + (1000.0 / area));
+      const isNonRes = d && /\.(CTYPE|OTYPE|KTYPE)\./i.test(d.has_btype || '');
+      m.limitBR18 = (isNonRes ? 41.0 : 30.0) + (1000.0 / area) + (d ? d.add_eframe : 0);
       m.totalPrimaryEnergy = k.br2018M2;
       m.deliveredHeat = k.extHeatM2;
       m.dhExchLoss = (k.exchHeatUsedMWh * 1000) / area;
@@ -4235,7 +4379,7 @@
 
       m.totalBuildingEl = k.elDriftM2;
       m.solceller = k.pvYieldM2;
-      m.bidragElDrift = Math.max(0, (k.elDriftTotalKwh / area) - Math.min(k.veEl2018Kwh / area, 25.0 / 1.9));
+      m.bidragElDrift = (k.elDriftTotalKwh - k.veEl2018Kwh) / area;
       m.weightedElContribution = m.bidragElDrift * 1.9;
 
       // 2) Rumvarme & VBV 1:1 fra _res.xml
@@ -4249,6 +4393,8 @@
       m.scDhwHeat = (k.scHeatDhwMWh * 1000) / area;
       m.utilizedSolfanger = (k.scHeatTotalMWh * 1000) / area;
       m.remDHWDemand = Math.max(0, m.totalDHWGross - m.scDhwHeat);
+      m.hasSolarThermal = m.utilizedSolfanger >= 0.05;
+      m.hasPV = m.solceller >= 0.05;
 
       m.hpYieldRoom = (k.vpHeatRoomMWh * 1000) / area;
       m.hpYieldDHW = (k.vpHeatDhwMWh * 1000) / area;
@@ -4331,8 +4477,11 @@
         const mUnutilGains = Math.max(0, mFreeGains - mUtilGains);
 
         const mDHWGross = (k.dhwGrossMonthlyMWh[i] * 1000) / area;
+        const mScSpace = (k.scHeatRoomMonthlyMWh[i] * 1000) / area;
         const mSolfanger = (k.scHeatTotalMonthlyMWh[i] * 1000) / area;
         const mRemDHW = Math.max(0, mDHWGross - (k.scHeatDhwMonthlyMWh[i] * 1000) / area);
+        const mSupplyRoom = Math.max(0, mNetSpace - mScSpace);
+        const mSupplyDHW = mRemDHW;
         const mSupplyHeat = Math.max(0, mNetSpace + mDHWGross - mSolfanger);
 
         const mTotalEl = k.elDriftMonthlyKwh[i] / area;
@@ -4362,7 +4511,7 @@
           mLossTrans, mLossVent, mLossTube, mSpaceLoss,
           mSolPassiv, mInternPers, mInternApp, mDhwGain, mFreeGains,
           mGamma, mEta, mUtilSol, mUtilGains, mUnutilGains, mNetSpace,
-          mDHWGross, mSolfanger, mRemDHW, mSupplyHeat,
+          mDHWGross, mSolfanger, mRemDHW, mSupplyRoom, mSupplyDHW, mSupplyHeat,
           mTotalHeatDemand: mSpaceLoss + mDHWGross,
           mHpEl, mDirectEl, mAuxEl, mTotalEl,
           mPV, mPVSelf, mPVExport, mGridBuy
@@ -4461,7 +4610,11 @@
       document.getElementById('roBidrag').textContent = `${fmt(m.deliveredHeat)} // ${fmt(m.bidragElDrift)} kWh/m²`;
       document.getElementById('roNettoBehov').textContent = `${fmt(m.netSpaceHeatDemand)} // ${fmt(m.totalDHWGross)} kWh/m²`;
       document.getElementById('roInstTab').textContent = `${fmt(m.lossSpaceTube)} // ${fmt(m.lossDHWInst)} kWh/m²`;
-      document.getElementById('roSaerlige').textContent = `${fmt(m.hpYieldTotal)} / ${fmt(m.utilizedSolfanger)} / ${fmt(m.solceller)} kWh/m²`;
+      const saerligeParts = [];
+      if (m.hpYieldTotal >= 0.05) saerligeParts.push(`VP ${fmt(m.hpYieldTotal)}`);
+      if (m.hasSolarThermal) saerligeParts.push(`Solv. ${fmt(m.utilizedSolfanger)}`);
+      if (m.hasPV) saerligeParts.push(`PV ${fmt(m.solceller)}`);
+      document.getElementById('roSaerlige').textContent = saerligeParts.length ? `${saerligeParts.join(' / ')} kWh/m²` : 'Ingen aktive';
       const elBehovLbl = document.getElementById('roElBehovLabel');
       const auxOnlyEl = m.pumpsEl + m.fansEl;
       if (m.directElTotal >= 0.05 && m.hpElTotal < 0.05) {
@@ -4475,65 +4628,74 @@
         document.getElementById('roElBehov').textContent = `${fmt(m.hpElTotal)} // ${fmt(auxOnlyEl)} kWh/m²`;
       }
       document.getElementById('roElDriftTotal').textContent = `${fmt(m.totalBuildingEl)} kWh/m²`;
-      document.getElementById('roPvPhysical').textContent = `${fmt(m.pvSelfUsed)} / ${fmt(m.pvExported)} / ${fmt(m.purchasedEl)} kWh/m²`;
+      document.getElementById('roPvPhysical').textContent = m.hasPV
+        ? `${fmt(m.pvSelfUsed)} / ${fmt(m.pvExported)} / ${fmt(m.purchasedEl)} kWh/m²`
+        : `Ingen PV · Køb ${fmt(m.purchasedEl)} kWh/m²`;
 
       // Sidebar 03: Bygningsprofil & Forsyning
       if (d) {
         document.getElementById('roModelId').textContent = `${d.bldgId.replace('Eksempel: ', '')} // ${d.ae} m²`;
         document.getElementById('roHeatCap').textContent = `${d.heat_cap} Wh/K·m² // ${d.rotation}° rotation`;
-        document.getElementById('roBasicSupply').textContent = d.flags.heatpump ? `${d.heatPump.id} (Kombineret)` : m.supplyName;
-        document.getElementById('roHeatPump').textContent = d.flags.heatpump
-          ? `${fmt(d.heatPump.room.nom_eff)} kW (COP ${fmt(d.heatPump.room.nom_cop)}) / ${fmt(d.heatPump.dhw.nom_eff)} kW (COP ${fmt(d.heatPump.dhw.nom_cop)})`
-          : `Slået fra i fil`;
+        document.getElementById('roBasicSupply').textContent = m.supplyName;
+        if (m.hpMode === 'comb') {
+          document.getElementById('roHeatPump').textContent = `Rum ${fmt(d.heatPump.room.nom_eff)} kW (COP ${fmt(d.heatPump.room.nom_cop)}) / VBV ${fmt(d.heatPump.dhw.nom_eff)} kW (COP ${fmt(d.heatPump.dhw.nom_cop)})`;
+        } else if (m.hpMode === 'room') {
+          document.getElementById('roHeatPump').textContent = `Kun rum: ${fmt(d.heatPump.room.nom_eff)} kW (COP ${fmt(d.heatPump.room.nom_cop)}) · VBV: ${m.dhwSupplyName}`;
+        } else if (m.hpMode === 'dhw') {
+          document.getElementById('roHeatPump').textContent = `Kun VBV: ${fmt(d.heatPump.dhw.nom_eff)} kW (COP ${fmt(d.heatPump.dhw.nom_cop)}) · Rum: ${m.roomSupplyName}`;
+        } else {
+          document.getElementById('roHeatPump').textContent = `Slået fra i fil`;
+        }
         const activePump = d.pumps.find(p => p.pnom > 0) || { pnom: 0 };
-        document.getElementById('roHeatDist').textContent = `${d.inletTemp}°/${d.returnTemp}°C, ${activePump.pnom}W pumpe, ${d.dhw.vol}L tank`;
+        document.getElementById('roHeatDist').textContent = `${d.inletTemp}°/${d.returnTemp}°C, ${activePump.pnom}W pumpe${d.dhw.vol > 0 ? `, ${d.dhw.vol}L tank` : ''}`;
       } else if (res) {
         document.getElementById('roModelId').textContent = `${res.bldgTitle} // ${m.area} m²`;
         document.getElementById('roHeatCap').textContent = `Kun _res.xml indlæst (ingen .bexml)`;
         document.getElementById('roBasicSupply').textContent = m.supplyName;
         document.getElementById('roHeatPump').textContent = m.hpYieldTotal > 0
-          ? `Aktiv i _res.xml (${fmt(m.hpYieldTotal)} kWh/m² varme)`
+          ? `${m.hpMode === 'room' ? 'Kun rum' : (m.hpMode === 'dhw' ? 'Kun VBV' : 'Rum + VBV')}: ${fmt(m.hpYieldTotal)} kWh/m²`
           : 'Ikke aktiv i _res.xml';
         document.getElementById('roHeatDist').textContent = `Be18 v${res.version} (${res.date || 'eksport'})`;
       }
 
-      // Sidebar 04: Låste kort pr. solcelleanlæg og solfangeranlæg
+      // Sidebar 04: Låste kort kun for aktive solcelle- og solfangeranlæg (skjul 0 m² inaktive)
+      const activePvCards = m.pvCalculated.filter(u => u.fromResOnly ? u.kwhYear > 0 : u.activeAreaM2 > 0);
+      const activeScCards = m.scCalculated.filter(u => u.fromResOnly ? u.utilizedKwhYear > 0 : u.activeAreaM2 > 0);
       const pvContainer = document.getElementById('pvUnitsContainer');
-      pvContainer.innerHTML = m.pvCalculated.map((u, idx) => {
+      pvContainer.innerHTML = activePvCards.map((u, idx) => {
         if (u.fromResOnly) {
           return `
             <div class="ro-unit-card">
               <div class="ro-unit-top">
-                <span>Solcelleydelse (_res.xml)</span>
+                <span>Solceller (_res.xml)</span>
                 <span class="mono-num" style="color:var(--pv-green);">${fmt(u.kwhM2, 1)} kWh/m²</span>
               </div>
               <div class="ro-unit-meta">
                 <span>Officiel Be18 eksport</span>
-                <span>Ydelse: <strong>${Math.round(u.kwhYear)} kWh/år</strong></span>
+                <span>Ydelse: <strong>${Math.round(u.kwhYear).toLocaleString('da-DK')} kWh/år</strong></span>
               </div>
             </div>
           `;
         }
-        const isActive = u.activeAreaM2 > 0;
         return `
-          <div class="ro-unit-card ${isActive ? '' : 'inactive-unit'}">
+          <div class="ro-unit-card">
             <div class="ro-unit-top">
-              <span>Solcelleanlæg ${idx + 1} — ${u.name} (${u.orient} · ${u.slope}°)</span>
-              <span class="mono-num" style="color:${isActive ? 'var(--pv-green)' : 'var(--text-muted)'};">${isActive ? `${fmt(u.kwhM2, 1)} kWh/m²` : 'Inaktiv'}</span>
+              <span>Solceller — ${svgEsc(u.name)} (${u.orient} · ${u.slope}°)</span>
+              <span class="mono-num" style="color:var(--pv-green);">${fmt(u.kwhM2, 1)} kWh/m²</span>
             </div>
             <div class="ro-unit-meta">
               <span>Areal: <strong>${fmt(u.activeAreaM2, 1)} m²</strong> (${fmt(u.kwp, 2)} kWp)</span>
-              <span>Ydelse: <strong>${Math.round(u.kwhYear)} kWh/år</strong></span>
+              <span>Ydelse: <strong>${Math.round(u.kwhYear).toLocaleString('da-DK')} kWh/år</strong></span>
             </div>
             <div style="font-family:var(--font-mono); font-size:9.5px; color:var(--text-secondary);">
-              ${isActive ? `Virkningsgrad: ${fmt(u.efficiency, 2)} · Horisont: ${u.horizon}° · Rotation: +${d ? d.rotation : 0}°` : `Konfigureret areal i fil: ${fmt(u.specAreaM2, 1)} m² · PV-flag: ${d && d.flags.pv_panel ? 'Tændt' : 'Slået fra'}`}
+              Virkningsgrad: ${fmt(u.efficiency, 2)} · Horisont: ${u.horizon}° · Rotation: +${d ? d.rotation : 0}°
             </div>
           </div>
         `;
       }).join('');
 
       const scContainer = document.getElementById('scUnitsContainer');
-      scContainer.innerHTML = m.scCalculated.map((u, idx) => {
+      scContainer.innerHTML = activeScCards.map((u, idx) => {
         if (u.fromResOnly) {
           return `
             <div class="ro-unit-card sc-card">
@@ -4543,28 +4705,31 @@
               </div>
               <div class="ro-unit-meta">
                 <span>Officiel Be18 eksport</span>
-                <span>Ydelse: <strong>${Math.round(u.utilizedKwhYear)} kWh/år</strong></span>
+                <span>Ydelse: <strong>${Math.round(u.utilizedKwhYear).toLocaleString('da-DK')} kWh/år</strong></span>
               </div>
             </div>
           `;
         }
-        const isActive = u.activeAreaM2 > 0;
         return `
-          <div class="ro-unit-card sc-card ${isActive ? '' : 'inactive-unit'}">
+          <div class="ro-unit-card sc-card">
             <div class="ro-unit-top">
-              <span>Solfanger — ${u.name} (${u.orient} · ${u.slope}°)</span>
-              <span class="mono-num" style="color:${isActive ? 'var(--sc-ochre)' : 'var(--text-muted)'};">${isActive ? `${fmt(u.utilizedKwhM2, 1)} kWh/m²` : 'Inaktiv'}</span>
+              <span>Solfanger — ${svgEsc(u.name)} (${u.orient} · ${u.slope}°)</span>
+              <span class="mono-num" style="color:var(--sc-ochre);">${fmt(u.utilizedKwhM2, 1)} kWh/m²</span>
             </div>
             <div class="ro-unit-meta">
               <span>Areal: <strong>${fmt(u.activeAreaM2, 1)} m²</strong> (η₀ = ${fmt(u.ny0, 2)})</span>
-              <span>Tilskud (Rum+VBV): <strong>${Math.round(u.utilizedKwhYear)} kWh/år</strong></span>
+              <span>Tilskud: <strong>${Math.round(u.utilizedKwhYear).toLocaleString('da-DK')} kWh/år</strong></span>
             </div>
             <div style="font-family:var(--font-mono); font-size:9.5px; color:var(--text-secondary);">
-              ${isActive ? `Kredsvirk.: ${fmt(u.ny_loop, 2)} · Rør: ${u.tube_length} m · Pumpe: ${u.pump} W` : `Konfigureret areal i fil: ${fmt(u.specAreaM2, 1)} m² · Solfanger-flag: ${d && d.flags.solarpanel ? 'Tændt' : 'Slået fra'}`}
+              Kredsvirk.: ${fmt(u.ny_loop, 2)} · Rør: ${u.tube_length} m · Pumpe: ${u.pump} W
             </div>
           </div>
         `;
       }).join('');
+
+      if (!activePvCards.length && !activeScCards.length) {
+        pvContainer.innerHTML = `<div style="font-size:11px; color:var(--text-muted); padding:2px 0;">Ingen aktive solcelle- eller solfangeranlæg i filen.</div>`;
+      }
 
       // Top KPI Strip (KPI 1-4; KPI 5 er urørt)
       document.getElementById('kpiLabelRamme').textContent = `ENERGIRAMME BR 2018 (KRAV ≤ ${fmt(m.limitBR18)})`;
@@ -4584,29 +4749,53 @@
       document.getElementById('kpiValNetto').textContent = `${fmt(m.netSpaceHeatDemand)} // ${fmt(m.totalDHWGross)}`;
       document.getElementById('kpiBadgeNetto').textContent = `Rum // VBV (kWh/m²)`;
 
-      const hasHP = d ? d.flags.heatpump : (m.hpYieldTotal > 0);
-      if (hasHP) {
-        document.getElementById('kpiLabelSupply').textContent = `VARMEPUMPE YDELSE (RUM + VBV)`;
+      if (m.hpMode === 'comb') {
+        document.getElementById('kpiLabelSupply').textContent = `VARMEPUMPE (RUM + VBV)`;
         document.getElementById('kpiValSupply').textContent = `${fmt(m.hpYieldTotal)} kWh/m²`;
+        document.getElementById('kpiBadgeSupply').textContent = `VP-EL: ${fmt(m.hpElTotal)} KWH/M²`;
+      } else if (m.hpMode === 'room') {
+        document.getElementById('kpiLabelSupply').textContent = `FORSYNING (VP RUM // ${m.dhwSupplyName.toUpperCase()} VBV)`;
+        document.getElementById('kpiValSupply').textContent = `${fmt(m.hpYieldRoom)} // ${fmt(m.backupHeatDHW + m.directElDhw)}`;
+        document.getElementById('kpiBadgeSupply').textContent = `VP-EL: ${fmt(m.hpElTotal)} KWH/M²`;
+      } else if (m.hpMode === 'dhw') {
+        document.getElementById('kpiLabelSupply').textContent = `FORSYNING (${m.roomSupplyName.toUpperCase()} RUM // VP VBV)`;
+        document.getElementById('kpiValSupply').textContent = `${fmt(m.backupHeatRoom + m.directElRoom)} // ${fmt(m.hpYieldDHW)}`;
         document.getElementById('kpiBadgeSupply').textContent = `VP-EL: ${fmt(m.hpElTotal)} KWH/M²`;
       } else {
         const backupSum = m.backupHeatRoom + m.backupHeatDHW;
         const directHeatSum = m.directElRoom + m.directElDhw + m.ventElVf;
-        document.getElementById('kpiLabelSupply').textContent = `FORSYNINGSVARME (${m.supplyName.toUpperCase()})`;
+        document.getElementById('kpiLabelSupply').textContent = `FORSYNINGSVARME (${m.baseSupplyName.toUpperCase()})`;
         document.getElementById('kpiValSupply').textContent = `${fmt(backupSum > 0 ? backupSum : directHeatSum)} kWh/m²`;
         document.getElementById('kpiBadgeSupply').textContent = backupSum > 0 && m.directElDhw >= 0.05
-          ? `${m.supplyName.toUpperCase()} + EL-VBV ${fmt(m.directElDhw)}`
+          ? `${m.baseSupplyName.toUpperCase()} + EL-VBV ${fmt(m.directElDhw)}`
           : (backupSum > 0 && (m.directElRoom + m.ventElVf) >= 0.05
-              ? `${m.supplyName.toUpperCase()} + EL ${fmt(m.directElRoom + m.ventElVf)}`
-              : m.supplyName.toUpperCase());
+              ? `${m.baseSupplyName.toUpperCase()} + EL ${fmt(m.directElRoom + m.ventElVf)}`
+              : m.baseSupplyName.toUpperCase());
       }
 
-      document.getElementById('kpiValTilskud').textContent = `PV: ${fmt(m.solceller)} // Solv: ${fmt(m.utilizedSolfanger)}`;
+      const lblTilskud = document.getElementById('kpiLabelTilskud');
       const bTilskud = document.getElementById('kpiBadgeTilskud');
-      bTilskud.className = (m.totalPVAreaM2 > 0 || m.totalSCAreaM2 > 0 || m.solceller > 0 || m.utilizedSolfanger > 0) ? 'kpi-badge ok' : 'kpi-badge neutral';
-      bTilskud.textContent = d
-        ? `${fmt(m.totalPVAreaM2, 1)} m² PV + ${fmt(m.totalSCAreaM2, 1)} m² Solf.`
-        : `Fra ${res.fileName}`;
+      if (m.hasPV && m.hasSolarThermal) {
+        if (lblTilskud) lblTilskud.textContent = 'SOLCELLER & SOLVARME';
+        document.getElementById('kpiValTilskud').textContent = `PV ${fmt(m.solceller)} // Solv ${fmt(m.utilizedSolfanger)}`;
+        bTilskud.className = 'kpi-badge ok';
+        bTilskud.textContent = d ? `${fmt(m.totalPVAreaM2, 0)} m² PV · ${fmt(m.totalSCAreaM2, 0)} m² Solf.` : `Fra ${res.fileName}`;
+      } else if (m.hasPV) {
+        if (lblTilskud) lblTilskud.textContent = 'SOLCELLER (BE18)';
+        document.getElementById('kpiValTilskud').textContent = `${fmt(m.solceller)} kWh/m²`;
+        bTilskud.className = 'kpi-badge ok';
+        bTilskud.textContent = d ? `${fmt(m.totalPVAreaM2, 0)} m² · ${fmt(m.totalPVKwp, 1)} kWp` : `Fra ${res.fileName}`;
+      } else if (m.hasSolarThermal) {
+        if (lblTilskud) lblTilskud.textContent = 'SOLVARME (SOLFANGER)';
+        document.getElementById('kpiValTilskud').textContent = `${fmt(m.utilizedSolfanger)} kWh/m²`;
+        bTilskud.className = 'kpi-badge ok';
+        bTilskud.textContent = d ? `${fmt(m.totalSCAreaM2, 1)} m² solfanger` : `Fra ${res.fileName}`;
+      } else {
+        if (lblTilskud) lblTilskud.textContent = 'SOLENERGI (AKTIV)';
+        document.getElementById('kpiValTilskud').textContent = '0,0 kWh/m²';
+        bTilskud.className = 'kpi-badge neutral';
+        bTilskud.textContent = 'Ingen aktive anlæg';
+      }
 
       document.getElementById('kpiValExtraPV').textContent = `${Math.round(m.ti.yieldYearKwh).toLocaleString('da-DK')} kWh/år`;
       document.getElementById('kpiBadgeExtraPV').textContent = `${fmt(m.ti.installedKwp, 2)} kWp (${fmt(m.ti.F7, 0)} m²)`;
@@ -4760,14 +4949,13 @@
       const res = m.resData;
       const c = document.getElementById('inspectorContainer');
 
-      const heatSupplyLabel = d ? (d.flags.heatpump ? `${m.supplyName} (+ backup)` : m.supplyName) : m.supplyName;
       const resBanner = res
         ? `<div class="res-badge-bar">
              <span>✓ <strong>1:1 Be18 Resultatfil aktiv:</strong> ${svgEsc(res.fileName)} (Be18 v${svgEsc(res.version)}${d ? ` · Parret med ${svgEsc(d.fileName)}` : ' · Standalone _res.xml'})</span>
              ${d ? `<button class="btn-secondary" style="width:auto; padding:4px 10px;" onclick="toggleResOverlay()">Skift til SBi 213 (.bexml)</button>` : ''}
            </div>`
         : `<div class="res-badge-bar calc-mode">
-             <span>⚙ <strong>Live SBi 213-beregning</strong> fra ${svgEsc(d.fileName)} (ingen _res.xml indlæst — træk *_res.xml ind for officiel 1:1 tabel)</span>
+             <span>⚙ <strong>Vejledende SBi 213-beregning</strong> fra ${svgEsc(d.fileName)} — for 100 % nøjagtige Be18-rapporttal: eksportér *_res.xml i Be18 og træk filen ind</span>
              ${LAST_PAIRED_RES ? `<button class="btn-secondary" style="width:auto; padding:4px 10px;" onclick="toggleResOverlay()">Aktiver ${svgEsc(LAST_PAIRED_RES.fileName)}</button>` : ''}
            </div>`;
 
@@ -4775,19 +4963,19 @@
       const brColor = isBR18Ok ? 'var(--pv-green)' : '#b8332a';
       const brStatus = isBR18Ok ? 'OVERHOLDT' : 'OVERSKREDET';
 
-      const dhwSupSupply = m.hpYieldDHW + m.backupHeatDHW;
-      const dhwCovParts = [`Solfanger ${fmt(m.scDhwHeat)}`];
-      if (dhwSupSupply >= 0.05) dhwCovParts.push(`${heatSupplyLabel} ${fmt(dhwSupSupply)}`);
+      const dhwCovParts = [];
+      if (m.scDhwHeat >= 0.05) dhwCovParts.push(`Solvarme ${fmt(m.scDhwHeat)}`);
+      if (m.hpYieldDHW >= 0.05) dhwCovParts.push(`${d ? (d.heatPump.id || 'Varmepumpe') : 'Varmepumpe'} ${fmt(m.hpYieldDHW)}`);
+      if (m.backupHeatDHW >= 0.05) dhwCovParts.push(`${m.baseSupplyName} ${fmt(m.backupHeatDHW)}`);
       if (m.directElDhw >= 0.05) dhwCovParts.push(`El-VBV ${fmt(m.directElDhw)}`);
-      if (dhwCovParts.length === 1 && m.remDHWDemand >= 0.05) dhwCovParts.push(`${heatSupplyLabel} ${fmt(m.remDHWDemand)}`);
-      const dhwCovStr = dhwCovParts.join(' + ');
+      const dhwCovStr = dhwCovParts.length ? dhwCovParts.join(' + ') : `${m.dhwSupplyName} ${fmt(m.remDHWDemand)}`;
 
       const elParts = [];
-      if (m.hpElTotal >= 0.05 || m.directElTotal < 0.05) elParts.push(`VP ${fmt(m.hpElTotal)}`);
+      if (m.hpElTotal >= 0.05) elParts.push(`VP ${fmt(m.hpElTotal)}`);
       if (m.directElTotal >= 0.05) elParts.push(`El-VBV/varme ${fmt(m.directElTotal)}`);
-      elParts.push(`Pumper/Vent ${fmt(m.pumpsEl + m.fansEl)}`);
-      elParts.push(`Auto ${fmt(m.autoEl)}`);
-      const elSubBreakdown = elParts.join(' + ');
+      if (m.pumpsEl + m.fansEl >= 0.05) elParts.push(`Pumper/Vent ${fmt(m.pumpsEl + m.fansEl)}`);
+      if (m.autoEl >= 0.05) elParts.push(`Auto ${fmt(m.autoEl)}`);
+      const elSubBreakdown = elParts.length ? elParts.join(' + ') : '0,0 kWh/m²';
 
       const summaryGridHtml = `
         <div id="inspSecSum" class="inspector-summary-grid">
@@ -4860,29 +5048,28 @@
         </tr>`;
       }).join('');
 
-      const pvRows = m.pvCalculated.map((u, idx) => {
-        const isActive = u.activeAreaM2 > 0;
-        return `
-        <tr class="${isActive ? '' : 'row-inactive'}">
-          <td><strong>Solcelleanlæg ${idx + 1} (${svgEsc(u.name)})</strong>${isActive ? '' : ' <small>(Inaktiv)</small>'}</td>
-          <td class="mono-num">${fmt(u.activeAreaM2, 1)} m² <small>(fil: ${fmt(u.specAreaM2, 1)})</small></td>
-          <td class="mono-num">${u.orient} / ${u.slope}° (hor ${u.horizon}° · rot +${d.rotation}°)</td>
-          <td class="mono-num">${fmt(u.peak_power, 3)} kWp/m² · η=${fmt(u.efficiency, 2)}</td>
-          <td class="mono-num">${Math.round(u.kwhYear)} kWh/år (${fmt(u.kwhM2, 2)} kWh/m²)</td>
-        </tr>`;
-      }).join('');
+      const activePvRows = m.pvCalculated.filter(u => u.activeAreaM2 > 0);
+      const activeScRows = m.scCalculated.filter(u => u.activeAreaM2 > 0);
+      const pvRows = activePvRows.map((u, idx) => `
+        <tr>
+          <td><strong>Solceller (${svgEsc(u.name)})</strong></td>
+          <td class="mono-num">${fmt(u.activeAreaM2, 1)} m²</td>
+          <td class="mono-num">${u.orient} / ${u.slope}° (hor ${u.horizon}°)</td>
+          <td class="mono-num">${fmt(u.kwp, 2)} kWp · η=${fmt(u.efficiency, 2)}</td>
+          <td class="mono-num">${Math.round(u.kwhYear).toLocaleString('da-DK')} kWh/år (${fmt(u.kwhM2, 2)} kWh/m²)</td>
+        </tr>`).join('');
 
-      const scRows = m.scCalculated.map((u, idx) => {
-        const isActive = u.activeAreaM2 > 0;
-        return `
-        <tr class="${isActive ? '' : 'row-inactive'}">
-          <td><strong>Solfangeranlæg ${idx + 1} (${svgEsc(u.name)})</strong>${isActive ? '' : ' <small>(Inaktiv)</small>'}</td>
-          <td class="mono-num">${fmt(u.activeAreaM2, 1)} m² <small>(fil: ${fmt(u.specAreaM2, 1)})</small></td>
-          <td class="mono-num">${u.orient} / ${u.slope}° (hor ${u.horizon}° · rot +${d.rotation}°)</td>
-          <td class="mono-num">η₀=${fmt(u.ny0, 2)} · kreds=${fmt(u.ny_loop, 2)} · a₁=${fmt(u.heat_loss_coef, 1)} · rør=${u.tube_length}m</td>
-          <td class="mono-num">${Math.round(u.utilizedKwhYear)} kWh/år (${fmt(u.utilizedKwhM2, 2)} kWh/m²)</td>
-        </tr>`;
-      }).join('');
+      const scRows = activeScRows.map((u, idx) => `
+        <tr>
+          <td><strong>Solfanger (${svgEsc(u.name)})</strong></td>
+          <td class="mono-num">${fmt(u.activeAreaM2, 1)} m²</td>
+          <td class="mono-num">${u.orient} / ${u.slope}° (hor ${u.horizon}°)</td>
+          <td class="mono-num">η₀=${fmt(u.ny0, 2)} · kreds=${fmt(u.ny_loop, 2)}</td>
+          <td class="mono-num">${Math.round(u.utilizedKwhYear).toLocaleString('da-DK')} kWh/år (${fmt(u.utilizedKwhM2, 2)} kWh/m²)</td>
+        </tr>`).join('');
+      const solarEmptyRow = (!activePvRows.length && !activeScRows.length)
+        ? `<tr><td colspan="5" style="color:var(--text-muted);">Ingen aktive solcelle- eller solfangeranlæg i filen.</td></tr>`
+        : '';
 
       const ventRows = d.ventList.map(v => `
         <tr class="${v.fo > 0 ? '' : 'row-inactive'}">
@@ -4893,12 +5080,16 @@
           <td class="mono-num">SEL = ${fmt(v.sel, 2)} kJ/m³ · H_ve = ${fmt(v.hVeZone, 1)} W/K</td>
         </tr>`).join('');
 
+      const solarSecTitle = (m.hasPV && m.hasSolarThermal)
+        ? 'A // SOLCELLE- &amp; SOLFANGERANLÆG'
+        : (m.hasPV ? 'A // SOLCELLEANLÆG' : (m.hasSolarThermal ? 'A // SOLFANGERANLÆG' : 'A // SOLANLÆG'));
+
       c.innerHTML = `
         ${resBanner}
         <div class="inspector-nav">
           <a class="inspector-jump" href="#inspSecSum">OVERBLIK &amp; BALANCE</a>
           ${res ? `<a class="inspector-jump" href="#inspSecF">F // BE18 RESULTATSKEMA (_RES.XML)</a>` : ''}
-          <a class="inspector-jump" href="#inspSecA">A // SOLCELLER &amp; SOLFANGER</a>
+          <a class="inspector-jump" href="#inspSecA">${solarSecTitle}</a>
           <a class="inspector-jump" href="#inspSecB">B // BYGNING &amp; FORSYNING</a>
           <a class="inspector-jump" href="#inspSecC">C // KLIMASKÆRM &amp; KULDEBROER</a>
           <a class="inspector-jump" href="#inspSecD">D // VINDUER &amp; SKYGGER</a>
@@ -4909,13 +5100,14 @@
 
         ${resSheetHtml}
 
-        <div id="inspSecA" class="inspector-section-title">A // SOLCELLE- &amp; SOLFANGERANLÆG FRA BEXML</div>
+        <div id="inspSecA" class="inspector-section-title">${solarSecTitle} FRA BEXML</div>
         <div class="res-table-scroll">
           <table class="inspector-table">
             <thead><tr><th>Anlæg &amp; Orientering</th><th>Aktivt Areal</th><th>Orientering &amp; Hældning</th><th>Tekniske Specifikationer</th><th>Årlig Ydelse</th></tr></thead>
             <tbody>
               ${pvRows}
               ${scRows}
+              ${solarEmptyRow}
             </tbody>
           </table>
         </div>
@@ -4939,9 +5131,9 @@
             <table class="inspector-table">
               <thead><tr><th>Forsynings- &amp; VBV-komponent</th><th>Aflæste Indstillinger &amp; Ydelse</th></tr></thead>
               <tbody>
-                <tr><td><strong>Hovedforsyning (${svgEsc(m.supplyName)})</strong></td><td>${d.flags.heatpump ? `Samlet VP-ydelse: <span class="mono-num">${fmt(m.hpYieldTotal)} kWh/m²</span> (Rum: ${fmt(m.hpYieldRoom)} + VBV: ${fmt(m.hpYieldDHW)} · Spidslast: ${fmt(m.backupHeatRoom + m.backupHeatDHW)})` : `Dækker <span class="mono-num">${fmt(m.backupHeatRoom + m.backupHeatDHW)} kWh/m²</span> (Rum: ${fmt(m.backupHeatRoom)} + VBV: ${fmt(m.backupHeatDHW)})${m.directElDhw >= 0.05 ? ` · El-VBV: <span class="mono-num">${fmt(m.directElDhw)} kWh/m²</span>` : ''}${(m.directElRoom + m.ventElVf) >= 0.05 ? ` · Direkte el rum/VF: <span class="mono-num">${fmt(m.directElRoom + m.ventElVf)} kWh/m²</span>` : ''}`}</td></tr>
-                <tr><td><strong>Varmepumpe (${d.flags.heatpump ? svgEsc(d.heatPump.id) : 'Slået fra'})</strong></td><td>${d.flags.heatpump ? `Rum: ${d.heatPump.room.nom_eff} kW (COP ${d.heatPump.room.nom_cop}) // VBV: ${d.heatPump.dhw.nom_eff} kW (COP ${d.heatPump.dhw.nom_cop}) // VP-El: <span class="mono-num">${fmt(m.hpElTotal)} kWh/m²</span>` : 'Ikke aktiv i BEXML-filen'}</td></tr>
-                <tr><td><strong>Varmt brugsvand (${svgEsc(d.dhw.tankId)})</strong></td><td>Netto VBV <span class="mono-num">${fmt(m.netDHWDemand)}</span> + Inst.tab <span class="mono-num">${fmt(m.lossDHWInst)}</span> = <span class="mono-num">${fmt(m.totalDHWGross)} kWh/m²</span> (heraf Solfanger <span class="mono-num">${fmt(m.scDhwHeat)}</span>, Rest <span class="mono-num">${fmt(m.remDHWDemand)}</span>)</td></tr>
+                <tr><td><strong>Hovedforsyning (${svgEsc(m.supplyName)})</strong></td><td>Rum: <span class="mono-num">${fmt(m.hpYieldRoom + m.backupHeatRoom + m.directElRoom)} kWh/m²</span> (${svgEsc(m.roomSupplyName)}) · VBV: <span class="mono-num">${fmt(m.hpYieldDHW + m.backupHeatDHW + m.directElDhw)} kWh/m²</span> (${svgEsc(m.dhwSupplyName)})${m.hasSolarThermal ? ` · Solvarme: <span class="mono-num">${fmt(m.utilizedSolfanger)} kWh/m²</span>` : ''}</td></tr>
+                <tr><td><strong>Varmepumpe (${m.hpMode !== 'off' ? svgEsc(d.heatPump.id) : 'Slået fra'})</strong></td><td>${m.hpMode === 'comb' ? `Rum: ${fmt(d.heatPump.room.nom_eff, 1)} kW (COP ${fmt(d.heatPump.room.nom_cop, 2)}) // VBV: ${fmt(d.heatPump.dhw.nom_eff, 1)} kW (COP ${fmt(d.heatPump.dhw.nom_cop, 2)}) · VP-El: <span class="mono-num">${fmt(m.hpElTotal)} kWh/m²</span>` : (m.hpMode === 'room' ? `Kun rumopvarmning: ${fmt(d.heatPump.room.nom_eff, 1)} kW (COP ${fmt(d.heatPump.room.nom_cop, 2)}) · VBV fra ${svgEsc(m.dhwSupplyName)} · VP-El: <span class="mono-num">${fmt(m.hpElTotal)} kWh/m²</span>` : (m.hpMode === 'dhw' ? `Kun VBV: ${fmt(d.heatPump.dhw.nom_eff, 1)} kW (COP ${fmt(d.heatPump.dhw.nom_cop, 2)}) · Rum fra ${svgEsc(m.roomSupplyName)} · VP-El: <span class="mono-num">${fmt(m.hpElTotal)} kWh/m²</span>` : 'Ikke aktiv i BEXML-filen'))}</td></tr>
+                <tr><td><strong>Varmt brugsvand (${svgEsc(d.dhw.tankId)})</strong></td><td>Netto VBV <span class="mono-num">${fmt(m.netDHWDemand)}</span> + Inst.tab <span class="mono-num">${fmt(m.lossDHWInst)}</span> = <span class="mono-num">${fmt(m.totalDHWGross)} kWh/m²</span> (${dhwCovStr})</td></tr>
                 <tr><td><strong>Varmefordeling &amp; Pumper</strong></td><td>Fremløb ${d.inletTemp}°C / Retur ${d.returnTemp}°C · Varmerør ${d.heatTube.len} m (tab ${fmt(m.lossSpaceTube)} kWh/m²) · Pumper: <span class="mono-num">${fmt(m.pumpsEl)}</span> · Auto: <span class="mono-num">${fmt(m.autoEl)} kWh/m²</span></td></tr>
                 <tr><td><strong>Energiramme BR 2018</strong></td><td>Samlet energibehov: <strong class="mono-num">${fmt(m.totalPrimaryEnergy)} kWh/m²</strong> (Varme bidrag: ${fmt(m.deliveredHeat)} // Netto el: ${fmt(m.bidragElDrift)} × 1,9)</td></tr>
               </tbody>
@@ -5047,7 +5239,7 @@
 
       const srcLabel = d ? d.fileName : res.fileName;
       const bldgLabel = d ? d.bldgId : res.bldgTitle;
-      const modeTag = res ? 'BE18 _RES.XML 1:1' : 'BEXML VISUALISERING';
+      const modeTag = res ? 'BE18 _RES.XML 1:1' : 'BEXML (VEJLEDENDE SBI 213)';
 
       document.getElementById('plancheKicker').textContent =
         `${modeTag} // ${srcLabel.toUpperCase()} — ${bldgLabel.toUpperCase()} (${m.area} M² · ENERGIRAMME: ${fmt(m.totalPrimaryEnergy)} KWH/M²)`;
@@ -5057,24 +5249,24 @@
       tiC.style.display = 'none';
 
       if (currentTab === '01') {
-        document.getElementById('plancheTitle').textContent = '01 // SANKEY ENERGIBALANCE — RUMOPVARMNING, VARMT BRUGSVAND & EL-KREDSLØB';
+        document.getElementById('plancheTitle').textContent = '01 // ENERGIRAMME & SAMLET ENERGIBALANCE';
         document.getElementById('plancheSubtitle').textContent =
-          `${res ? '1:1 Be18 resultatdata' : 'Månedsbaseret SBi 213-balance'} opdelt i 3 fysiske kredsløb // Kredsløb 1: Rumopvarmning · Kredsløb 2: Varmt brugsvand · Kredsløb 3: El-kredsløb`;
+          `BR18-overholdelse, samlet varmebalance (rumopvarmning + varmt brugsvand) og bygnings-el${m.hasPV ? ' inkl. solceller' : ''} · Kun aktive systemer vises`;
         svgC.innerHTML = buildTab01SankeySVG();
       } else if (currentTab === '02') {
-        document.getElementById('plancheTitle').textContent = '02 // SOLCELLER, SOLFANGER, PASSIVT SOLINDFALD & UDNYTTELSESGRAD';
+        document.getElementById('plancheTitle').textContent = '02 // KLIMASKÆRM, VINDUER & SOLENERGI';
         document.getElementById('plancheSubtitle').textContent =
-          `Vinduesorientering & skyggetab (${fmt(m.solPassiv)} kWh/m²), aktive anlæg (${fmt(m.totalPVAreaM2, 1)} m² PV → ${fmt(m.solceller)} kWh/m² · ${fmt(m.totalSCAreaM2, 1)} m² Solv. → ${fmt(m.utilizedSolfanger)} kWh/m²) samt måneds-udnyttelse`;
+          `Hvor forsvinder varmen hen (W/K og %), vinduernes nettobalance (solindfald vs. varmetab)${m.hasPV || m.hasSolarThermal ? ' samt aktive solanlæg' : ''}`;
         svgC.innerHTML = buildTab02SolarSVG();
       } else if (currentTab === '03') {
-        document.getElementById('plancheTitle').textContent = '03 // MÅNEDLIG BALANCE (12 MDR) — VARME- & EL-SÆSONPROFIL';
+        document.getElementById('plancheTitle').textContent = '03 // ÅRSPROFIL (12 MÅNEDER)';
         document.getElementById('plancheSubtitle').textContent =
-          `Måned-for-måned opgørelse af varmetab vs. dækning (Rum + VBV) samt bygnings-el vs. solceller og netkøb`;
+          `Månedligt varmebehov fordelt på aktiv forsyning samt månedlig bygnings-el${m.hasPV ? ' sammenholdt med solcelleproduktion' : ''}`;
         svgC.innerHTML = buildTab03MonthlySVG();
       } else if (currentTab === '04') {
-        document.getElementById('plancheTitle').textContent = '04 // KOMPLET BEXML MODEL-OVERSIGT & BE18 RESULTATSKEMA';
+        document.getElementById('plancheTitle').textContent = '04 // DATA & BE18 RESULTATSKEMA';
         document.getElementById('plancheSubtitle').textContent =
-          `Komplet 1:1 dokumentation af samtlige parametre og nøgletal for ${srcLabel}${d && res ? ` + ${res.fileName}` : ''}`;
+          `Komplet parameter- og resultatdokumentation for ${srcLabel}${d && res ? ` + ${res.fileName}` : ''}`;
         svgC.style.display = 'none';
         inspC.style.display = 'block';
         renderInspector();
@@ -5086,7 +5278,35 @@
         svgC.innerHTML = buildTab05TIChartSVG();
       }
 
+      updatePanelExportBar();
       updateFooter();
+    }
+
+    function updatePanelExportBar() {
+      const bar = document.getElementById('panelExportBar');
+      if (!bar) return;
+      if (!['01', '02', '03'].includes(currentTab)) {
+        bar.style.display = 'none';
+        bar.innerHTML = '';
+        return;
+      }
+      const svgEl = document.getElementById('mainPlancheSvg');
+      if (!svgEl) { bar.style.display = 'none'; return; }
+      const panels = Array.from(svgEl.querySelectorAll('g[data-panel]'));
+      if (!panels.length) { bar.style.display = 'none'; return; }
+
+      bar.style.display = 'flex';
+      bar.innerHTML = `<span class="panel-export-label">ENKELTFIGUR:</span>` + panels.map(p => {
+        const pid = p.getAttribute('data-panel');
+        const ptitle = p.getAttribute('data-title') || `Figur ${pid}`;
+        return `
+          <span style="display:inline-flex; align-items:center; gap:3px; margin-left:4px;">
+            <span class="panel-export-label" style="color:var(--text-secondary); font-weight:600;">${svgEsc(ptitle)}:</span>
+            <button type="button" class="btn-panel-exp" onclick="exportPanel('${pid}', 'svg')">SVG</button>
+            <button type="button" class="btn-panel-exp" onclick="exportPanel('${pid}', 'png')">3× PNG</button>
+          </span>
+        `;
+      }).join('');
     }
 
     function updateFooter() {
@@ -5095,39 +5315,48 @@
       const res = m.resData;
       const t = m.theme;
       const srcName = d && res ? `${d.fileName} + ${res.fileName}` : (d ? d.fileName : res.fileName);
-      const hasHP = d ? d.flags.heatpump : (m.hpYieldTotal > 0);
-      const supplyTxt = hasHP
-        ? `VARMEPUMPE: <strong>${fmt(m.hpYieldTotal)} kWh/m²</strong>`
-        : `FORSYNINGSVARME: <strong>${fmt(m.backupHeatRoom + m.backupHeatDHW)} kWh/m²</strong>`;
 
-      document.getElementById('footerLeftText').innerHTML =
-        `KILDE: <strong>${svgEsc(srcName)}</strong> &nbsp;|&nbsp; AREAL: <strong>${m.area} m²</strong> &nbsp;|&nbsp; ${supplyTxt} &nbsp;|&nbsp; SOLVARME: <strong>${fmt(m.utilizedSolfanger)} kWh/m²</strong> &nbsp;|&nbsp; SOLCELLER: <strong>${fmt(m.solceller)} kWh/m²</strong> &nbsp;|&nbsp; BR18: <strong>${fmt(m.totalPrimaryEnergy)} kWh/m²</strong>`;
+      const leftParts = [
+        `KILDE: <strong>${svgEsc(srcName)}</strong>`,
+        `AREAL: <strong>${m.area} m²</strong>`,
+        `FORSYNING: <strong>${svgEsc(m.supplyName)}</strong>`
+      ];
+      if (m.hasSolarThermal) leftParts.push(`SOLVARME: <strong>${fmt(m.utilizedSolfanger)} kWh/m²</strong>`);
+      if (m.hasPV) leftParts.push(`SOLCELLER: <strong>${fmt(m.solceller)} kWh/m²</strong>`);
+      leftParts.push(`BR18: <strong>${fmt(m.totalPrimaryEnergy)} / ${fmt(m.limitBR18)} kWh/m²</strong>`);
+
+      document.getElementById('footerLeftText').innerHTML = leftParts.join(' &nbsp;|&nbsp; ');
 
       const leg = document.getElementById('footerLegend');
       if (currentTab === '01') {
-        leg.innerHTML = `
-          <span class="swatch-item"><span class="swatch-box" style="background:${t.supplyHeat}"></span>Forsyningsvarme</span>
-          <span class="swatch-item"><span class="swatch-box" style="background:${t.solarThermal}"></span>Solfanger (${fmt(m.utilizedSolfanger)})</span>
-          <span class="swatch-item"><span class="swatch-box" style="background:${t.solarPassiv}"></span>Passiv sol (${fmt(m.solPassiv)})</span>
-          <span class="swatch-item"><span class="swatch-box" style="background:${t.internalGain}"></span>Intern last (${fmt(m.internPerson + m.internApparat)})</span>
-          <span class="swatch-item"><span class="swatch-box" style="background:${t.solarPV}"></span>Solceller (${fmt(m.solceller)})</span>
-        `;
+        const items = [
+          `<span class="swatch-item"><span class="swatch-box" style="background:${t.supplyHeat}"></span>Rumvarme</span>`,
+          `<span class="swatch-item"><span class="swatch-box" style="background:${t.supplyHeatDHW}"></span>VBV</span>`
+        ];
+        if (m.hasSolarThermal) items.push(`<span class="swatch-item"><span class="swatch-box" style="background:${t.solarThermal}"></span>Solvarme</span>`);
+        items.push(`<span class="swatch-item"><span class="swatch-box" style="background:${t.solarPassiv}"></span>Passiv sol</span>`);
+        items.push(`<span class="swatch-item"><span class="swatch-box" style="background:${t.internalGain}"></span>Intern varme</span>`);
+        items.push(`<span class="swatch-item"><span class="swatch-box" style="background:${t.supplyEl}"></span>Bygnings-el</span>`);
+        if (m.hasPV) items.push(`<span class="swatch-item"><span class="swatch-box" style="background:${t.solarPV}"></span>Solceller</span>`);
+        leg.innerHTML = items.join('');
       } else if (currentTab === '02') {
-        leg.innerHTML = `
-          <span class="swatch-item"><span class="swatch-box" style="background:${t.solarPassiv}"></span>Passiv sol efter skygge</span>
-          <span class="swatch-item"><span class="swatch-box" style="background:#e6e1d6"></span>Brutto før skygge</span>
-          <span class="swatch-item"><span class="swatch-box" style="background:${t.solarThermal}"></span>Solfanger</span>
-          <span class="swatch-item"><span class="swatch-box" style="background:${t.solarPV}"></span>Solceller el</span>
-        `;
+        const items = [
+          `<span class="swatch-item"><span class="swatch-box" style="background:${t.lossTrans}"></span>Transmission</span>`,
+          `<span class="swatch-item"><span class="swatch-box" style="background:${t.lossVent}"></span>Ventilation</span>`,
+          `<span class="swatch-item"><span class="swatch-box" style="background:${t.solarPassiv}"></span>Solindfald</span>`
+        ];
+        if (m.hasPV) items.push(`<span class="swatch-item"><span class="swatch-box" style="background:${t.solarPV}"></span>Solceller</span>`);
+        if (m.hasSolarThermal) items.push(`<span class="swatch-item"><span class="swatch-box" style="background:${t.solarThermal}"></span>Solvarme</span>`);
+        leg.innerHTML = items.join('');
       } else if (currentTab === '03') {
-        leg.innerHTML = `
-          <span class="swatch-item"><span class="swatch-box" style="background:${t.lossTrans}"></span>Rumtab</span>
-          <span class="swatch-item"><span class="swatch-box" style="background:${t.lossDHW}"></span>VBV inkl. tab</span>
-          <span class="swatch-item"><span class="swatch-box" style="background:${t.solarPassiv}"></span>Udnyttet gratisvarme</span>
-          <span class="swatch-item"><span class="swatch-box" style="background:${t.supplyHeat}"></span>Tilført varme</span>
-          <span class="swatch-item"><span class="swatch-box" style="background:${t.supplyEl}"></span>Bygnings-el</span>
-          <span class="swatch-item"><span class="swatch-box" style="background:${t.solarPV}"></span>PV egetforbrug</span>
-        `;
+        const items = [
+          `<span class="swatch-item"><span class="swatch-box" style="background:${t.supplyHeat}"></span>Rumvarme</span>`,
+          `<span class="swatch-item"><span class="swatch-box" style="background:${t.lossDHW}"></span>VBV</span>`
+        ];
+        if (m.hasSolarThermal) items.push(`<span class="swatch-item"><span class="swatch-box" style="background:${t.solarThermal}"></span>Solvarme</span>`);
+        items.push(`<span class="swatch-item"><span class="swatch-box" style="background:${t.supplyEl}"></span>Bygnings-el</span>`);
+        if (m.hasPV) items.push(`<span class="swatch-item"><span class="swatch-box" style="background:${t.solarPV}"></span>Solceller</span>`);
+        leg.innerHTML = items.join('');
       } else if (currentTab === '04') {
         leg.innerHTML = `<span>Komplet parameter-, nøgletals- og månedstabel fra <strong>${svgEsc(srcName)}</strong></span>`;
       } else {
@@ -5135,1000 +5364,687 @@
       }
     }
 
-    // ----------------- TAB 01: FYSISK OPDELT SANKEY DIAGRAM (RUMVARME, VBV OG EL) -----------------
+    function drawInlineLegend(items, rightX, y) {
+      let curX = rightX;
+      let out = '';
+      for (let i = items.length - 1; i >= 0; i--) {
+        const it = items[i];
+        const estW = it.label.length * 6.0 + 22;
+        curX -= estW;
+        if (it.dashed) {
+          out += `<line x1="${curX}" y1="${y - 3}" x2="${curX + 14}" y2="${y - 3}" stroke="${it.color}" stroke-width="2" stroke-dasharray="4 3"/>`;
+        } else {
+          out += `<rect x="${curX}" y="${y - 8}" width="12" height="9" rx="1.5" fill="${it.color}"/>`;
+        }
+        out += `<text x="${curX + 17}" y="${y}" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" font-weight="600" fill="#3d3a34">${svgEsc(it.label)}</text>`;
+        curX -= 12;
+      }
+      return out;
+    }
+
+    // ----------------- TAB 01: ENERGIRAMME & SAMLET ENERGIBALANCE (ARKITEKTURRAPPORT) -----------------
     function buildTab01SankeySVG() {
       const m = MODEL;
       const d = m.bexml;
       const t = m.theme;
-      const showBottom = m.showMonthly;
       const showUnutil = m.showUnutilized;
       const showPVExp = m.showPVExport;
+      const W = 1280;
 
-      const W = 1320;
-      const xLeftBar = 396;
-      const barW = 22;
-      const xRightBar = 884;
+      // ---- PANEL A: BR18 ENERGIRAMME (DIREKTE PÅ HVID BAGGRUND) ----
+      const isBR18Ok = Number.isFinite(m.totalPrimaryEnergy) && Math.round(m.totalPrimaryEnergy * 10) <= Math.round(m.limitBR18 * 10);
+      const isLowOk = Number.isFinite(m.totalPrimaryEnergy) && Math.round(m.totalPrimaryEnergy * 10) <= Math.round(m.limitLowEnergy * 10);
+      const brColor = isBR18Ok ? '#1f633b' : '#b8332a';
+      const brStatusTxt = isLowOk ? 'Overholder BR18 & Lavenergi' : (isBR18Ok ? 'Overholder BR18' : `Overskrider BR18 med +${fmt(Math.max(0.1, m.totalPrimaryEnergy - m.limitBR18))} kWh/m²`);
 
-      // ---- 1. KREDSLØB DATA ----
-      const hasHP = d ? d.flags.heatpump : (m.hpYieldTotal > 0);
-      // Kredsløb 1: Rumopvarmning
-      const spaceSources = [];
-      const spaceSupplyTotal = m.hpYieldRoom + m.backupHeatRoom;
-      if (spaceSupplyTotal >= 0.05) {
-        const lbl = `${m.supplyName} — Rumopvarmning`;
-        const sub = hasHP
-          ? `VP ${fmt(m.hpYieldRoom)}${m.backupHeatRoom >= 0.05 ? ` + spidslast ${fmt(m.backupHeatRoom)}` : ''} kWh/m²`
-          : `Dækker netto rumvarmebehov`;
-        spaceSources.push({
-          id: 'spaceSupply', label: lbl, sub,
-          val: spaceSupplyTotal, utilVal: spaceSupplyTotal, unutilVal: 0, color: t.supplyHeat
-        });
+      const elPartTxt = m.weightedElContribution < -0.05
+        ? `− El/PV ${fmt(Math.abs(m.weightedElContribution))}`
+        : `+ El ${fmt(Math.max(0, m.weightedElContribution))}`;
+      const brFormulaTxt = `Varme ${fmt(m.bidragVarme)} ${elPartTxt} kWh/m² (vægtet primærenergi)`;
+
+      const gX = 468;
+      const gY = 44;
+      const gW = 788;
+      const gH = 18;
+      const scaleMax = Math.max(m.limitBR18 * 1.25, m.totalPrimaryEnergy * 1.15, 35);
+      const valW = Math.max(4, Math.min(gW, (m.totalPrimaryEnergy / scaleMax) * gW));
+      const lowX = gX + (m.limitLowEnergy / scaleMax) * gW;
+      const limX = gX + (m.limitBR18 / scaleMax) * gW;
+      const ticksClose = Math.abs(limX - lowX) < 128;
+
+      const panelASvg = `
+        <g data-panel="A" data-title="BR18 Energiramme" data-bounds="0,0,${W},108">
+          <text x="24" y="24" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700" fill="#7a756c" letter-spacing="0.06em">ENERGIRAMME BR18</text>
+          <text x="24" y="62" font-family="Plus Jakarta Sans, sans-serif" font-size="34" font-weight="800" fill="${brColor}">${fmt(m.totalPrimaryEnergy)} <tspan font-size="13" font-weight="600" fill="#5e5a52">kWh/m² år</tspan></text>
+          <text x="24" y="84" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="600" fill="${brColor}">${svgEsc(brStatusTxt)}</text>
+          <text x="24" y="100" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#7a756c">${svgEsc(brFormulaTxt)}</text>
+
+          <rect x="${gX}" y="${gY}" width="${gW}" height="${gH}" rx="2" fill="#f0eee9"/>
+          <rect x="${gX}" y="${gY}" width="${valW.toFixed(1)}" height="${gH}" rx="2" fill="${brColor}"/>
+          <text x="${Math.min(gX + gW - 4, Math.max(gX + 8, gX + valW + 8)).toFixed(1)}" y="${gY + 13}" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="700" fill="${valW > gW - 55 ? '#ffffff' : '#1f1e1b'}" text-anchor="${valW > gW - 55 ? 'end' : 'start'}">${fmt(m.totalPrimaryEnergy)}</text>
+
+          <!-- Lavenergi & BR18 markører uden kollision -->
+          <line x1="${lowX.toFixed(1)}" y1="${gY - 7}" x2="${lowX.toFixed(1)}" y2="${gY + gH + 7}" stroke="#21633b" stroke-width="1.5" stroke-dasharray="3 2"/>
+          <text x="${lowX.toFixed(1)}" y="${ticksClose ? (gY + gH + 22) : (gY - 12)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="600" fill="#21633b">Lavenergi ${fmt(m.limitLowEnergy)}</text>
+
+          <line x1="${limX.toFixed(1)}" y1="${gY - 9}" x2="${limX.toFixed(1)}" y2="${gY + gH + 9}" stroke="#1f1e1b" stroke-width="2"/>
+          <text x="${limX.toFixed(1)}" y="${gY - 13}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700" fill="#1f1e1b">BR18 krav ${fmt(m.limitBR18)}</text>
+
+          <text x="${gX}" y="${gY + gH + 22}" font-family="IBM Plex Mono, monospace" font-size="9" fill="#8c877d">0</text>
+          <text x="${gX + gW}" y="${gY + gH + 22}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="#8c877d">${Math.round(scaleMax)} kWh/m²</text>
+        </g>
+        <line x1="24" y1="114" x2="${W - 24}" y2="114" stroke="#e4e0d5" stroke-width="1"/>
+      `;
+
+      // ---- PANEL B: SAMLET VARMEBALANCE (RUM + VBV PÅ ÉN FÆLLES SKALA) ----
+      const pBTop = 122;
+      const hpShort = (d && d.heatPump && d.heatPump.id) ? d.heatPump.id : 'Varmepumpe';
+      const heatSources = [];
+
+      if (m.hpYieldRoom >= 0.05) {
+        heatSources.push({ label: `${hpShort} (rum)`, val: m.hpYieldRoom, utilVal: m.hpYieldRoom, unutilVal: 0, color: t.supplyHeat });
+      }
+      if (m.backupHeatRoom >= 0.05) {
+        heatSources.push({ label: `${m.baseSupplyName} (rum)`, val: m.backupHeatRoom, utilVal: m.backupHeatRoom, unutilVal: 0, color: t.supplyHeat });
+      }
+      if (m.directElRoom + m.ventElVf >= 0.05) {
+        heatSources.push({ label: 'El-rumvarme', val: m.directElRoom + m.ventElVf, utilVal: m.directElRoom + m.ventElVf, unutilVal: 0, color: '#4c738c' });
+      }
+      if (m.utilizedSolfanger >= 0.05) {
+        heatSources.push({ label: 'Solvarme (solfanger)', val: m.utilizedSolfanger, utilVal: m.utilizedSolfanger, unutilVal: 0, color: t.solarThermal });
+      }
+      if (m.hpYieldDHW >= 0.05) {
+        heatSources.push({ label: `${hpShort} (VBV)`, val: m.hpYieldDHW, utilVal: m.hpYieldDHW, unutilVal: 0, color: t.supplyHeatDHW });
+      }
+      if (m.backupHeatDHW >= 0.05) {
+        heatSources.push({ label: `${m.baseSupplyName} (VBV)`, val: m.backupHeatDHW, utilVal: m.backupHeatDHW, unutilVal: 0, color: t.supplyHeatDHW });
+      }
+      if (m.directElDhw >= 0.05) {
+        heatSources.push({ label: 'El-patron (VBV)', val: m.directElDhw, utilVal: m.directElDhw, unutilVal: 0, color: '#4c738c' });
       }
 
-      if (m.directElRoom >= 0.05) {
-        spaceSources.push({
-          id: 'spaceDirectEl', label: 'Direkte el-opvarmning — Rum',
-          sub: `El-paneler / supplerende rumvarme`,
-          val: m.directElRoom, utilVal: m.directElRoom, unutilVal: 0, color: '#4c738c'
-        });
-      }
-
-      if (m.scSpaceHeat >= 0.05) {
-        spaceSources.push({
-          id: 'scSpace', label: 'Solfanger — Rumopvarmning',
-          sub: `Direkte solvarme-tilskud til rum`,
-          val: m.scSpaceHeat, utilVal: m.scSpaceHeat, unutilVal: 0, color: t.solarThermal
-        });
-      }
-
-      const solPassivShown = showUnutil ? m.solPassiv : m.utilizedSolPassiv;
-      if (solPassivShown >= 0.05) {
-        const winCount = d ? d.windowList.filter(w => w.area > 0).length : 0;
-        spaceSources.push({
-          id: 'solPassiv',
-          label: winCount > 0 ? `Passivt solindfald (${winCount} vinduer)` : 'Passivt solindfald',
-          sub: showUnutil
-            ? `Nyttiggjort ${fmt(m.utilizedSolPassiv)} · Udluftet ${fmt(m.solPassiv - m.utilizedSolPassiv)} kWh/m²`
-            : `Nyttiggjort i rum (gennemsnit η=${fmt(m.eta * 100, 0)}%)`,
-          val: solPassivShown, utilVal: m.utilizedSolPassiv,
+      const solVal = showUnutil ? m.solPassiv : m.utilizedSolPassiv;
+      if (solVal >= 0.05) {
+        heatSources.push({
+          label: 'Passivt solindfald',
+          val: solVal,
+          utilVal: m.utilizedSolPassiv,
           unutilVal: showUnutil ? Math.max(0, m.solPassiv - m.utilizedSolPassiv) : 0,
           color: t.solarPassiv
         });
       }
-
-      const persShown = showUnutil ? m.internPerson : m.utilizedInternPerson;
-      if (persShown >= 0.05) {
-        spaceSources.push({
-          id: 'internPers', label: 'Personvarme (intern last)',
-          sub: `${d ? `${fmt(d.usageLoad.ppers, 1)} W/m² · ` : ''}Nyttiggjort ${fmt(m.utilizedInternPerson)} kWh/m²`,
-          val: persShown, utilVal: m.utilizedInternPerson,
-          unutilVal: showUnutil ? Math.max(0, m.internPerson - m.utilizedInternPerson) : 0,
+      const internGross = m.internPerson + m.internApparat + m.dhwGainToSpace;
+      const internUtil = m.utilizedInternPerson + m.utilizedInternApparat + m.utilizedDhwGain;
+      const internVal = showUnutil ? internGross : internUtil;
+      if (internVal >= 0.05) {
+        heatSources.push({
+          label: 'Intern varme (personer & udstyr)',
+          val: internVal,
+          utilVal: internUtil,
+          unutilVal: showUnutil ? Math.max(0, internGross - internUtil) : 0,
           color: t.internalGain
         });
       }
 
-      const appShown = showUnutil ? m.internApparat : m.utilizedInternApparat;
-      if (appShown >= 0.05) {
-        spaceSources.push({
-          id: 'internApp', label: 'Apparat- & belysningsvarme',
-          sub: `${d ? `${fmt(d.usageLoad.papp, 1)} W/m² · ` : ''}Nyttiggjort ${fmt(m.utilizedInternApparat)} kWh/m²`,
-          val: appShown, utilVal: m.utilizedInternApparat,
-          unutilVal: showUnutil ? Math.max(0, m.internApparat - m.utilizedInternApparat) : 0,
-          color: '#a37e6a'
-        });
-      }
+      const heatSinks = [];
+      const transAndTube = m.lossTrans + m.lossSpaceTube;
+      if (transAndTube >= 0.05) heatSinks.push({ label: 'Klimaskærm (transmission)', val: transAndTube, color: t.lossTrans });
+      if (m.lossVent >= 0.05) heatSinks.push({ label: 'Ventilation & infiltration', val: m.lossVent, color: t.lossVent });
+      if (m.totalDHWGross >= 0.05) heatSinks.push({ label: 'Varmt brugsvand', val: m.totalDHWGross, color: t.lossDHW });
 
-      const dhwGainShown = showUnutil ? m.dhwGainToSpace : m.utilizedDhwGain;
-      if (dhwGainShown >= 0.05) {
-        spaceSources.push({
-          id: 'dhwGain', label: 'Tilskud fra VVB & rør',
-          sub: `Nyttiggjort ${fmt(m.utilizedDhwGain)} kWh/m² (beholder- & rørtab)`,
-          val: dhwGainShown, utilVal: m.utilizedDhwGain,
-          unutilVal: showUnutil ? Math.max(0, m.dhwGainToSpace - m.utilizedDhwGain) : 0,
-          color: '#b8967d'
-        });
-      }
+      const xL = 378;
+      const xR = 884;
+      const barW = 16;
+      const flowStartY = pBTop + 62;
+      const flowTotalPx = 228;
+      const sumSrcVal = Math.max(0.1, heatSources.reduce((a, s) => a + s.val, 0));
+      const scaleH = flowTotalPx / sumSrcVal;
 
-      const spaceLossParts = [
-        { id: 'lossTrans', label: 'Transmissionsvarmetab', sub: `Tag, gulv, ydervæg, døre, vinduer & kuldebroer`, val: m.lossTrans, color: t.lossTrans },
-        { id: 'lossVent', label: 'Ventilation & infiltration', sub: d ? `Luftskifte + infiltration (${fmt(m.hVeTotal, 1)} W/K)` : `Luftskifte + infiltration inkl. vent. VF`, val: m.lossVent, color: t.lossVent }
-      ];
-      if (m.lossSpaceTube >= 0.05) {
-        spaceLossParts.push({
-          id: 'lossTube', label: 'Varmerørstab (fordeling)',
-          sub: `${d ? d.heatTube.len : 0} m rør i bygning`, val: m.lossSpaceTube, color: t.lossTech
-        });
-      }
-
-      // Kredsløb 2: Varmt brugsvand (VBV)
-      const dhwSources = [];
-      if (m.scDhwHeat >= 0.05) {
-        const scDesc = m.scCalculated.filter(u => u.activeAreaM2 > 0).map(u => `${fmt(u.activeAreaM2, 1)} m² ${u.orient}`).join(' + ');
-        dhwSources.push({
-          id: 'scDHW', label: 'Solfanger — Solvarme til VBV',
-          sub: `${scDesc || 'Solvarme'} · Dækker ${Math.round((m.scDhwHeat / Math.max(0.01, m.totalDHWGross)) * 100)}% af VBV`,
-          val: m.scDhwHeat, color: t.solarThermal
-        });
-      }
-      const dhwSupplyRest = m.hpYieldDHW + m.backupHeatDHW;
-      if (dhwSupplyRest >= 0.05) {
-        const lbl = `${m.supplyName} — Varmt brugsvand`;
-        const sub = hasHP
-          ? `VP VBV-del (${d ? `COP ${fmt(d.heatPump.dhw.nom_cop, 1)}` : 'Be18'}${m.backupHeatDHW >= 0.05 ? ` + ${fmt(m.backupHeatDHW)} backup` : ''})`
-          : `Dækker VBV & beholdertab`;
-        dhwSources.push({
-          id: 'hpDHW', label: lbl, sub, val: dhwSupplyRest, color: t.supplyHeatDHW
-        });
-      }
-      if (m.directElDhw >= 0.05) {
-        dhwSources.push({
-          id: 'elDHW', label: 'El-opvarmning — Varmt brugsvand',
-          sub: d && d.heaterEl && d.heaterEl.dhw_frac > 0 ? 'El-patron / elvandvarmer til VBV' : 'El-patron i central VVB (dækker rest-VBV)',
-          val: m.directElDhw, color: '#4c738c'
-        });
-      }
-
-      const dhwLossParts = [
-        { id: 'netDHW', label: 'Varmt brugsvand (netto VBV)', sub: d ? `${d.dhw.consumption} l/m²·år opvarmet til ${d.dhw.temp}°C` : `Netto varmtvandsforbrug`, val: m.netDHWDemand, color: t.lossDHW }
-      ];
-      if (m.lossDHWInst >= 0.05) {
-        dhwLossParts.push({
-          id: 'instDHW', label: 'VBV beholder- & rør-tab',
-          sub: d ? `${d.dhw.vol} L beholder & tilslutningsrør` : `VVB beholdertab & rør`,
-          val: m.lossDHWInst, color: t.lossTech
-        });
-      }
-
-      // Kredsløb 3: El-kredsløb & Solceller (proportional månedlig fordeling)
-      const elSources = [];
-      const activePVs = m.pvCalculated.filter(u => u.kwhM2 >= 0.05);
-      const pvSelfRatio = m.solceller > 0 ? (m.pvSelfUsed / m.solceller) : 0;
-      activePVs.forEach((pvU, idx) => {
-        const usedHere = pvU.kwhM2 * pvSelfRatio;
-        const expHere = Math.max(0, pvU.kwhM2 - usedHere);
-        const shownVal = showPVExp ? pvU.kwhM2 : usedHere;
-        if (shownVal < 0.05) return;
-        elSources.push({
-          id: `pv_${idx}`,
-          label: pvU.fromResOnly ? `Solceller (_res.xml)` : `Solcelleanlæg ${idx + 1} — ${pvU.name} (${fmt(pvU.activeAreaM2, 1)} m²)`,
-          sub: pvU.fromResOnly
-            ? `Officiel ydelse · Eget ${fmt(usedHere)} / Eksport ${fmt(expHere)}`
-            : `${pvU.orient} ${pvU.slope}° · ${fmt(pvU.kwp, 2)} kWp · Eget ${fmt(usedHere)} / Eksport ${fmt(expHere)}`,
-          val: shownVal, usedVal: usedHere, expVal: showPVExp ? expHere : 0,
-          color: idx % 2 === 0 ? t.solarPV : t.solarPV2
-        });
+      const srcGap = 8;
+      let cyL = flowStartY;
+      const srcNodes = heatSources.map(s => {
+        const h = Math.max(4, s.val * scaleH);
+        const node = { ...s, y: cyL, h, targetY: cyL + h / 2 };
+        cyL += h + srcGap;
+        return node;
       });
 
-      if (m.purchasedEl >= 0.05) {
-        elSources.push({
-          id: 'gridEl', label: 'Købt el fra elnet',
-          sub: m.solceller > 0 ? 'Vinter-/månedsunderskud ud over PV' : 'Netkøb til bygningsdrift',
-          val: m.purchasedEl, usedVal: m.purchasedEl, expVal: 0, color: t.supplyEl
-        });
-      }
+      const utilH = srcNodes.reduce((a, s) => a + s.h * (s.utilVal / Math.max(1e-6, s.val)), 0);
+      const unutilH = srcNodes.reduce((a, s) => a + s.h * (s.unutilVal / Math.max(1e-6, s.val)), 0);
+      const sinkSum = Math.max(0.1, heatSinks.reduce((a, s) => a + s.val, 0));
 
-      const elSinkParts = [];
-      if (m.hpElRoom >= 0.05) {
-        elSinkParts.push({
-          id: 'hpElRoom', label: 'Varmepumpe el — Rumopvarmning',
-          sub: `Driver ${fmt(m.hpYieldRoom)} kWh/m² varme`, val: m.hpElRoom, color: t.supplyEl
-        });
-      }
-      if (m.hpElDHW >= 0.05) {
-        elSinkParts.push({
-          id: 'hpElDHW', label: 'Varmepumpe el — Varmt brugsvand',
-          sub: `Driver ${fmt(m.hpYieldDHW)} kWh/m² VBV`, val: m.hpElDHW, color: '#4c738c'
-        });
-      }
-      if (m.directElDhw >= 0.05) {
-        elSinkParts.push({
-          id: 'directElDhw', label: 'Opvarmning af VBV (el-patron)',
-          sub: `Dækker ${fmt(m.directElDhw)} kWh/m² VBV`, val: m.directElDhw, color: '#4c738c'
-        });
-      }
-      if (m.directElRoom + m.ventElVf >= 0.05) {
-        elSinkParts.push({
-          id: 'directElRoom', label: 'El-rumopvarmning / El-varmeflade',
-          sub: `Direkte elvarme &amp; vent. VF`, val: m.directElRoom + m.ventElVf, color: '#5b829c'
-        });
-      }
-      if (m.coolingEl >= 0.05) {
-        elSinkParts.push({
-          id: 'coolingEl', label: 'Mekanisk køling (el)',
-          sub: `Kompressorkøling`, val: m.coolingEl, color: '#7094aa'
-        });
-      }
-      if (m.lightingEl >= 0.05) {
-        elSinkParts.push({
-          id: 'lightingEl', label: 'Belysning (ydeevne)',
-          sub: `Indregnet belysnings-el`, val: m.lightingEl, color: '#84a3b5'
-        });
-      }
-      if (m.pumpsEl >= 0.05) {
-        elSinkParts.push({
-          id: 'pumpsEl', label: 'Pumper (varme & solvarme)',
-          sub: `Fordelings- & solfangerpumpe`, val: m.pumpsEl, color: '#6b8fa3'
-        });
-      }
-      if (m.fansEl >= 0.05) {
-        elSinkParts.push({
-          id: 'fansEl', label: 'Ventilatorer (mek. ventilation)',
-          sub: `SFP / SEL drift`, val: m.fansEl, color: '#82a2b5'
-        });
-      }
-      if (m.autoEl >= 0.05) {
-        elSinkParts.push({
-          id: 'autoEl', label: 'Automatik & standby',
-          sub: `Fjernvarmeveksler & solvarme styring`, val: m.autoEl, color: '#9ab3c2'
-        });
-      }
+      let cyR = flowStartY;
+      const sinkNodes = heatSinks.map(s => {
+        const h = Math.max(4, (s.val / sinkSum) * utilH);
+        const node = { ...s, y: cyR, h, targetY: cyR + h / 2 };
+        cyR += h;
+        return node;
+      });
 
-      // ---- 2. HJÆLPER TIL AT TEGNE ET KREDSLØB-KORT MED GARANTERET NO-OVERLAP ----
-      function renderCircuitCard({ title, badge, yTop, totalFlowPx, sources, sinksLeftAlignSplit, rightUnifiedTitle, rightUnifiedColor, rightUnifiedTotal, rightParts, extraSink }) {
-        const padTop = 46;
-        const padBot = 18;
-        const sumVal = Math.max(0.01, sources.reduce((a, s) => a + s.val, 0));
-        const scale = totalFlowPx / sumVal;
+      const extraSinkNode = (showUnutil && unutilH > 1)
+        ? { label: 'Udluftet overskud', val: m.unutilizedFreeGains, color: t.unutilized, y: cyR + 14, h: unutilH, targetY: cyR + 14 + unutilH / 2, isExtra: true }
+        : null;
 
-        // Venstre kilde-søjler (med præcis proportional højde)
-        const srcGap = 8;
-        let curYL = yTop + padTop;
-        const srcNodes = sources.map(s => {
-          const h = Math.max(3, s.val * scale);
-          const node = { ...s, y: curYL, h, targetY: curYL + h / 2 };
-          curYL += h + srcGap;
-          return node;
-        });
+      const allRightNodes = extraSinkNode ? [...sinkNodes, extraSinkNode] : sinkNodes;
+      const leftYs = layoutLabelSlots(srcNodes, 35, flowStartY + 8);
+      const rightYs = layoutLabelSlots(allRightNodes, 38, flowStartY + 10);
 
-        // Højre modtager-søjler
-        const totalUtilH = srcNodes.reduce((a, b) => a + b.h * (b.utilRatio ?? (b.utilVal !== undefined ? (b.utilVal / Math.max(1e-6, b.val)) : 1)), 0);
-        const totalExtraH = srcNodes.reduce((a, b) => {
-          if (b.extraRatio !== undefined) return a + b.h * b.extraRatio;
-          const ev = b.extraVal !== undefined ? b.extraVal : (b.unutilVal !== undefined ? b.unutilVal : 0);
-          return a + b.h * (ev / Math.max(1e-6, b.val));
-        }, 0);
+      const sankeyBottom = Math.max(
+        cyL - srcGap,
+        extraSinkNode ? (extraSinkNode.y + extraSinkNode.h) : cyR,
+        leftYs.length ? leftYs[leftYs.length - 1] + 16 : 0,
+        rightYs.length ? rightYs[rightYs.length - 1] + 16 : 0
+      ) + 14;
 
-        const yBlockStart = yTop + padTop;
-        let curYR = yBlockStart;
-        const partNodes = rightParts.map(p => {
-          const partSum = Math.max(0.001, rightParts.reduce((a, x) => a + x.val, 0));
-          const h = (p.val / partSum) * totalUtilH;
-          const node = { ...p, y: curYR, h, targetY: curYR + h / 2 };
-          curYR += h;
-          return node;
-        });
-
-        const yExtraStart = curYR + 14;
-        const extraNode = (extraSink && totalExtraH > 0.4)
-          ? { ...extraSink, y: yExtraStart, h: totalExtraH, targetY: yExtraStart + totalExtraH / 2 }
-          : null;
-
-        // Beregn label-slots på venstre & højre side med mindst 30 px mellemrum
-        const minLabelGap = 31;
-        const leftLabelYs = layoutLabelSlots(srcNodes, minLabelGap, yTop + padTop + 10);
-        const rightAll = extraNode ? [...partNodes, extraNode] : [...partNodes];
-        const rightLabelYs = layoutLabelSlots(rightAll, minLabelGap, yTop + padTop + 12);
-
-        const maxBarBottom = Math.max(curYL - srcGap, extraNode ? (extraNode.y + extraNode.h) : curYR);
-        const maxLblBottom = Math.max(
-          leftLabelYs.length ? leftLabelYs[leftLabelYs.length - 1] + 16 : 0,
-          rightLabelYs.length ? rightLabelYs[rightLabelYs.length - 1] + 16 : 0
-        );
-        const cardBottom = Math.max(maxBarBottom, maxLblBottom) + padBot;
-        const cardH = cardBottom - yTop;
-
-        let out = `
-          <rect x="20" y="${yTop}" width="${W - 40}" height="${cardH}" rx="6" fill="#fcfbf9" stroke="#e4e0d5"/>
-          <rect x="20" y="${yTop}" width="${W - 40}" height="26" rx="6" fill="#f3f0e8"/>
-          <rect x="20" y="${yTop + 20}" width="${W - 40}" height="6" fill="#f3f0e8"/>
-          <text x="34" y="${yTop + 17}" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="700" fill="#1f1e1b">${svgEsc(title)}</text>
-          <text x="${W - 34}" y="${yTop + 17}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="#5e5a52">${svgEsc(badge)}</text>
-        `;
-
-        // Bånd (ribbons)
-        let utilOffset = 0;
-        let extraOffset = 0;
-        srcNodes.forEach((s, idx) => {
-          const uRatio = s.utilRatio ?? (s.utilVal !== undefined ? (s.utilVal / Math.max(1e-6, s.val)) : 1);
-          const hU = s.h * uRatio;
-          const hE = s.h - hU;
-          if (hU > 0.05) {
-            out += bezierRibbon(xLeftBar + barW, s.y, xRightBar, yBlockStart + utilOffset, hU, s.color, 0.74);
-            utilOffset += hU;
-          }
-          if (extraNode && hE > 0.05) {
-            out += bezierRibbon(xLeftBar + barW, s.y + hU, xRightBar, extraNode.y + extraOffset, hE, extraNode.color, 0.56);
-            extraOffset += hE;
-          }
-
-          // Venstre søjle + evt. lederlinje + label
-          const ly = leftLabelYs[idx];
-          const anchorX = xLeftBar - 12;
-          out += `<rect x="${xLeftBar}" y="${s.y}" width="${barW}" height="${s.h}" rx="2" fill="${s.color}"/>`;
-          if (Math.abs(ly - s.targetY) > 3) {
-            out += `<polyline points="${xLeftBar - 2},${s.targetY.toFixed(1)} ${xLeftBar - 7},${ly.toFixed(1)} ${anchorX + 2},${ly.toFixed(1)}" fill="none" stroke="#b8b2a6" stroke-width="0.9"/>`;
-          }
-          out += `
-            <text x="${anchorX}" y="${ly - 2}" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700" fill="#1f1e1b">${svgEsc(s.label)}</text>
-            <text x="${anchorX}" y="${ly + 11}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#5e5a52">${fmt(s.val)} kWh/m² · ${svgEsc(s.sub)}</text>
-          `;
-        });
-
-        // Højre samlet blok-ramme & overskrift
-        if (totalUtilH > 0.5) {
-          out += `
-            <rect x="${xRightBar - 2}" y="${yBlockStart - 2}" width="${barW + 4}" height="${totalUtilH + 4}" rx="3" fill="none" stroke="${rightUnifiedColor}" stroke-width="1.3"/>
-            <text x="${xRightBar + barW + 12}" y="${yBlockStart - 6}" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="700" fill="${rightUnifiedColor}">${svgEsc(rightUnifiedTitle)} (${fmt(rightUnifiedTotal)} kWh/m²):</text>
-          `;
+      let flowSvg = '';
+      let offU = 0;
+      let offE = 0;
+      srcNodes.forEach((s, idx) => {
+        const rU = s.utilVal / Math.max(1e-6, s.val);
+        const hU = s.h * rU;
+        const hE = s.h - hU;
+        if (hU > 0.1) {
+          flowSvg += bezierRibbon(xL + barW, s.y, xR, flowStartY + offU, hU, s.color, 0.68);
+          offU += hU;
         }
+        if (extraSinkNode && hE > 0.1) {
+          flowSvg += bezierRibbon(xL + barW, s.y + hU, xR, extraSinkNode.y + offE, hE, t.unutilized, 0.50);
+          offE += hE;
+        }
+        const ly = leftYs[idx];
+        const pct = Math.round((s.val / sumSrcVal) * 100);
+        flowSvg += `<rect x="${xL}" y="${s.y}" width="${barW}" height="${s.h}" rx="2" fill="${s.color}"/>`;
+        if (Math.abs(ly - s.targetY) > 4) {
+          flowSvg += `<polyline points="${xL - 2},${s.targetY.toFixed(1)} ${xL - 8},${ly.toFixed(1)} ${xL - 14},${ly.toFixed(1)}" fill="none" stroke="#c7c2b8" stroke-width="0.9"/>`;
+        }
+        flowSvg += `
+          <text x="${xL - 18}" y="${ly - 2}" text-anchor="end" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1f1e1b">${svgEsc(s.label)}</text>
+          <text x="${xL - 18}" y="${ly + 12}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5e5a52">${fmt(s.val)} kWh/m² · ${pct} %</text>
+        `;
+      });
 
-        // Højre del-søjler + labels
-        rightAll.forEach((p, idx) => {
-          const isExtra = extraNode && idx === rightAll.length - 1;
-          const ly = rightLabelYs[idx];
-          const anchorX = xRightBar + barW + 12;
-          out += `<rect x="${xRightBar}" y="${p.y}" width="${barW}" height="${p.h}" ${isExtra ? 'rx="2"' : ''} fill="${p.color}"/>`;
-          if (!isExtra && idx > 0) {
-            out += `<line x1="${xRightBar}" y1="${p.y}" x2="${xRightBar + barW}" y2="${p.y}" stroke="#ffffff" stroke-width="1.2"/>`;
-          }
-          if (Math.abs(ly - p.targetY) > 3) {
-            out += `<polyline points="${xRightBar + barW + 2},${p.targetY.toFixed(1)} ${xRightBar + barW + 7},${ly.toFixed(1)} ${anchorX - 2},${ly.toFixed(1)}" fill="none" stroke="#b8b2a6" stroke-width="0.9"/>`;
-          }
-          const prefix = isExtra ? '' : '↳ ';
-          const lblColor = isExtra ? (extraSink.textColor || '#5e5a52') : '#1f1e1b';
-          out += `
-            <text x="${anchorX}" y="${ly - 2}" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700" fill="${lblColor}">${prefix}${svgEsc(p.label)} (${fmt(p.val)} kWh/m²)</text>
-            <text x="${anchorX + (isExtra ? 0 : 12)}" y="${ly + 11}" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#5e5a52">${svgEsc(p.sub)}</text>
-          `;
-        });
+      allRightNodes.forEach((s, idx) => {
+        const ly = rightYs[idx];
+        const pct = Math.round((s.val / sumSrcVal) * 100);
+        flowSvg += `<rect x="${xR}" y="${s.y}" width="${barW}" height="${s.h}" ${s.isExtra ? 'rx="2"' : ''} fill="${s.color}"/>`;
+        if (!s.isExtra && idx > 0) {
+          flowSvg += `<line x1="${xR}" y1="${s.y}" x2="${xR + barW}" y2="${s.y}" stroke="#ffffff" stroke-width="1.5"/>`;
+        }
+        if (Math.abs(ly - s.targetY) > 4) {
+          flowSvg += `<polyline points="${xR + barW + 2},${s.targetY.toFixed(1)} ${xR + barW + 8},${ly.toFixed(1)} ${xR + barW + 14},${ly.toFixed(1)}" fill="none" stroke="#c7c2b8" stroke-width="0.9"/>`;
+        }
+        flowSvg += `
+          <text x="${xR + barW + 18}" y="${ly - 2}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="${s.isExtra ? '#6c685f' : '#1f1e1b'}">${svgEsc(s.label)}</text>
+          <text x="${xR + barW + 18}" y="${ly + 12}" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5e5a52">${fmt(s.val)} kWh/m² · ${pct} %</text>
+        `;
+      });
 
-        return { svg: out, bottomY: cardBottom };
-      }
-
-      // ---- 3. TOP SUMMARY & ENERGIRAMME GAUGE ----
-      const brRatio = Math.min(1.0, m.totalPrimaryEnergy / Math.max(1, m.limitBR18 * 1.2));
-      const limitPos = Math.min(1.0, m.limitBR18 / Math.max(1, m.limitBR18 * 1.2));
-      const lowPos = Math.min(1.0, m.limitLowEnergy / Math.max(1, m.limitBR18 * 1.2));
-      const gaugeW = 190;
-      const isBR18OkSankey = Number.isFinite(m.totalPrimaryEnergy) && Math.round(m.totalPrimaryEnergy * 10) <= Math.round(m.limitBR18 * 10);
-      const brColor = isBR18OkSankey ? '#21633b' : '#b8332a';
-
-      let svgContent = `
-        <g>
-          <rect x="20" y="12" width="308" height="68" rx="5" fill="#faf8f5" stroke="#dedad0"/>
-          <text x="32" y="30" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="700" fill="${t.supplyHeat}">1 // RUMOPVARMNING (NETTO)</text>
-          <text x="32" y="51" font-family="IBM Plex Mono, monospace" font-size="17" font-weight="700" fill="#1f1e1b">${fmt(m.netSpaceHeatDemand)} kWh/m²</text>
-          <text x="32" y="68" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#5e5a52">Tab ${fmt(m.spaceHeatGross)} − Gratis ${fmt(m.utilizedFreeGains)} (η=${fmt(m.eta * 100, 0)}%)</text>
-
-          <rect x="338" y="12" width="308" height="68" rx="5" fill="#faf8f5" stroke="#dedad0"/>
-          <text x="350" y="30" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="700" fill="${t.solarThermal}">2 // VARMT BRUGSVAND (BRUTTO)</text>
-          <text x="350" y="51" font-family="IBM Plex Mono, monospace" font-size="17" font-weight="700" fill="#1f1e1b">${fmt(m.totalDHWGross)} kWh/m²</text>
-          <text x="350" y="68" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#5e5a52">Solfanger ${fmt(m.scDhwHeat)} + Tilført ${fmt(m.remDHWDemand)}</text>
-
-          <rect x="656" y="12" width="308" height="68" rx="5" fill="#faf8f5" stroke="#dedad0"/>
-          <text x="668" y="30" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="700" fill="${t.supplyEl}">3 // EL-DRIFT &amp; SOLCELLER</text>
-          <text x="668" y="51" font-family="IBM Plex Mono, monospace" font-size="17" font-weight="700" fill="#1f1e1b">${fmt(m.totalBuildingEl)} kWh/m² el</text>
-          <text x="668" y="68" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#5e5a52">PV ${fmt(m.solceller)} (${fmt(m.pvSelfUsed)} eget / ${fmt(m.pvExported)} eksp.) · Køb ${fmt(m.purchasedEl)}</text>
-
-          <rect x="974" y="12" width="326" height="68" rx="5" fill="${isBR18OkSankey ? '#f4f8f5' : '#fdf5f4'}" stroke="${brColor}" stroke-opacity="0.45"/>
-          <text x="986" y="30" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="700" fill="${brColor}">4 // BR18 ENERGIRAMME (KRAV ≤ ${fmt(m.limitBR18)})</text>
-          <text x="986" y="50" font-family="IBM Plex Mono, monospace" font-size="16" font-weight="700" fill="${brColor}">${fmt(m.totalPrimaryEnergy)} kWh/m²</text>
-          <text x="1286" y="50" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="700" fill="${brColor}">${isBR18OkSankey ? 'OVERHOLDT' : 'OVERSKREDET'}</text>
-          <rect x="986" y="58" width="${gaugeW}" height="8" rx="2" fill="#e2dfd7"/>
-          <rect x="986" y="58" width="${Math.max(3, brRatio * gaugeW)}" height="8" rx="2" fill="${brColor}"/>
-          <line x1="${986 + lowPos * gaugeW}" y1="55" x2="${986 + lowPos * gaugeW}" y2="69" stroke="#21633b" stroke-width="1.3" stroke-dasharray="2 1"/>
-          <line x1="${986 + limitPos * gaugeW}" y1="54" x2="${986 + limitPos * gaugeW}" y2="70" stroke="#1f1e1b" stroke-width="1.8"/>
-          <text x="1286" y="65" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="#5e5a52">Lav: 27 · Krav: ${fmt(m.limitBR18)}</text>
+      const panelBH = sankeyBottom - pBTop;
+      const panelBSvg = `
+        <g data-panel="B" data-title="Varmebalance" data-bounds="0,${pBTop},${W},${panelBH}">
+          <text x="24" y="${pBTop + 24}" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="800" fill="#1f1e1b">Varmebalance — rumopvarmning &amp; varmt brugsvand</text>
+          <text x="${W - 24}" y="${pBTop + 24}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#5e5a52">Rum ${fmt(m.netSpaceHeatDemand)} · VBV ${fmt(m.totalDHWGross)} · Gratisvarme ${fmt(m.utilizedFreeGains)} kWh/m²</text>
+          <text x="${xL - 18}" y="${pBTop + 48}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="700" fill="#8c877d">TILFØRSEL</text>
+          <text x="${xR + barW + 18}" y="${pBTop + 48}" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="700" fill="#8c877d">FORBRUG &amp; TAB</text>
+          ${flowSvg}
         </g>
+        <line x1="24" y1="${sankeyBottom + 4}" x2="${W - 24}" y2="${sankeyBottom + 4}" stroke="#e4e0d5" stroke-width="1"/>
       `;
 
-      // ---- 4. RENDER DE TRE KREDSLØB ----
-      const c1 = renderCircuitCard({
-        title: 'KREDSLØB 1 // RUMOPVARMNING & BYGNINGENS VARMETAB',
-        badge: `Skala: Rumvarme · Brutto flow ${fmt(spaceSources.reduce((a, b) => a + b.val, 0))} kWh/m²`,
-        yTop: 94,
-        totalFlowPx: 195,
-        sources: spaceSources,
-        rightUnifiedTitle: 'SAMLET BYGNINGSVARMETAB',
-        rightUnifiedColor: '#c85a3d',
-        rightUnifiedTotal: m.spaceHeatGross,
-        rightParts: spaceLossParts,
-        extraSink: showUnutil ? {
-          label: 'Ej udnyttet sol & intern varme',
-          sub: `Bortventileret sommeroverskud (årlig gennemsnitlig η = ${fmt(m.eta * 100, 1)}%)`,
-          val: m.unutilizedFreeGains,
-          color: t.unutilized,
-          textColor: '#5e5a52'
-        } : null
-      });
-      svgContent += c1.svg;
-
-      const c2 = renderCircuitCard({
-        title: 'KREDSLØB 2 // VARMT BRUGSVAND (VBV) & SOLVARME',
-        badge: `Skala: VBV · Brutto behov ${fmt(m.totalDHWGross)} kWh/m²`,
-        yTop: c1.bottomY + 14,
-        totalFlowPx: 74,
-        sources: dhwSources,
-        rightUnifiedTitle: 'VARMT BRUGSVAND INKL. TAB',
-        rightUnifiedColor: '#c86d24',
-        rightUnifiedTotal: m.totalDHWGross,
-        rightParts: dhwLossParts,
-        extraSink: null
-      });
-      svgContent += c2.svg;
-
-      const elMappedSources = elSources.map(s => ({
-        ...s,
-        utilRatio: s.val > 0 ? (s.usedVal / s.val) : 1,
-        extraRatio: s.val > 0 ? (s.expVal / s.val) : 0
-      }));
-      const elFlowSum = elSources.reduce((a, b) => a + b.val, 0);
-
-      const c3 = renderCircuitCard({
-        title: 'KREDSLØB 3 // EL TIL BYGNINGSDRIFT & SOLCELLER (MÅNEDLIG FYSISK FORDELING)',
-        badge: `Skala: El · Flow ${fmt(elFlowSum)} kWh_el/m²`,
-        yTop: c2.bottomY + 14,
-        totalFlowPx: 92,
-        sources: elMappedSources,
-        rightUnifiedTitle: 'EL TIL BYGNINGSDRIFT',
-        rightUnifiedColor: '#3e6278',
-        rightUnifiedTotal: m.totalBuildingEl,
-        rightParts: elSinkParts,
-        extraSink: showPVExp ? {
-          label: 'Solcelle-overskud eksporteret til elnet',
-          sub: `Sommeroverskud ud over månedligt egetforbrug`,
-          val: m.pvExported,
-          color: t.pvExport,
-          textColor: '#21633b'
-        } : null
-      });
-      svgContent += c3.svg;
-
-      // ---- 5. NEDERSTE MÅNEDSPROFIL (HVIS VALGT) ----
-      let totalH = c3.bottomY + 18;
-      if (showBottom) {
-        const stripY = c3.bottomY + 18;
-        const chartTop = stripY + 46;
-        const chartH = 128;
-        const baseLine = chartTop + chartH;
-        const leftMargin = 72;
-        const plotW = W - leftMargin - 40;
-        const colStep = plotW / 12;
-
-        const maxM = Math.max(...m.monthly.map(x => Math.max(x.mTotalHeatDemand, x.mUtilGains + x.mSolfanger + x.mSupplyHeat, x.mPV)), 4);
-        const ax = niceAxis(maxM, 4);
-        const sy = chartH / ax.niceMax;
-
-        let gridSvg = ax.ticks.map(tk => {
-          const gy = baseLine - tk * sy;
-          return `
-            <line x1="${leftMargin}" y1="${gy}" x2="${W - 40}" y2="${gy}" stroke="#e7e3da" stroke-width="1" stroke-dasharray="3 3"/>
-            <text x="${leftMargin - 8}" y="${gy + 3}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="#7a756c">${fmt(tk, ax.step < 1 ? 1 : 0)}</text>
-          `;
-        }).join('');
-
-        const bars = m.monthly.map((mo, idx) => {
-          const cx = leftMargin + idx * colStep + 14;
-          const hHeatLoss = mo.mTotalHeatDemand * sy;
-          const hFreeUtil = mo.mUtilGains * sy;
-          const hSC = mo.mSolfanger * sy;
-          const hSup = mo.mSupplyHeat * sy;
-          const hPV = mo.mPV * sy;
-
-          return `
-            <g>
-              <rect x="${cx}" y="${baseLine - hHeatLoss}" width="20" height="${hHeatLoss}" rx="1.5" fill="${t.lossTrans}" fill-opacity="0.88"/>
-              <rect x="${cx + 23}" y="${baseLine - hFreeUtil}" width="20" height="${hFreeUtil}" fill="${t.solarPassiv}"/>
-              <rect x="${cx + 23}" y="${baseLine - hFreeUtil - hSC}" width="20" height="${hSC}" fill="${t.solarThermal}"/>
-              <rect x="${cx + 23}" y="${baseLine - hFreeUtil - hSC - hSup}" width="20" height="${hSup}" rx="1.5" fill="${t.supplyHeat}"/>
-              ${hPV > 0.4 ? `<rect x="${cx + 46}" y="${baseLine - hPV}" width="12" height="${hPV}" rx="1.5" fill="${t.solarPV}"/>` : ''}
-              <text x="${cx + 28}" y="${baseLine + 16}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="700" fill="#1f1e1b">${mo.month}</text>
-              <text x="${cx + 28}" y="${baseLine + 28}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="#7a756c">${fmt(mo.mSupplyHeat, 1)}</text>
-            </g>
-          `;
-        }).join('');
-
-        svgContent += `
-          <rect x="20" y="${stripY}" width="${W - 40}" height="${baseLine - stripY + 42}" rx="6" fill="#fcfbf9" stroke="#e4e0d5"/>
-          <text x="34" y="${stripY + 20}" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="700" fill="#c85a3d">MÅNEDLIG SÆSONPROFIL (JAN–DEC) // KWH/M² PR. MÅNED</text>
-          <text x="${W - 34}" y="${stripY + 20}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#5e5a52">Venstre søjle: Varmetab (Rum+VBV) · Midt: Gratis + Solv. + Tilført varme · Højre: Solceller (el) · Bundtal: Tilført varme</text>
-          ${gridSvg}
-          <line x1="${leftMargin}" y1="${baseLine}" x2="${W - 40}" y2="${baseLine}" stroke="#1f1e1b" stroke-width="1.2"/>
-          ${bars}
-        `;
-        totalH = baseLine + 56;
+      // ---- PANEL C: EL TIL BYGNINGSDRIFT & SOLCELLER (KOMPAKT HORISONTAL SAMMENLIGNING) ----
+      const pCTop = sankeyBottom + 12;
+      const elSegs = [];
+      if (m.hpElTotal >= 0.05) elSegs.push({ label: 'Varmepumpe', val: m.hpElTotal, color: t.supplyEl });
+      if (m.directElTotal >= 0.05) elSegs.push({ label: m.directElDhw >= m.directElRoom ? 'El-VBV' : 'El-varme', val: m.directElTotal, color: '#4c738c' });
+      if (m.fansEl >= 0.05) elSegs.push({ label: 'Ventilation', val: m.fansEl, color: '#6b8fa3' });
+      const pumpsAndAuto = m.pumpsEl + m.autoEl;
+      if (pumpsAndAuto >= 0.05) elSegs.push({ label: 'Pumper & auto', val: pumpsAndAuto, color: '#9ab3c2' });
+      if (!elSegs.length && m.totalBuildingEl > 0) {
+        elSegs.push({ label: 'Bygningsdrift', val: m.totalBuildingEl, color: t.supplyEl });
       }
+
+      const bX = 200;
+      const bMaxW = 790;
+      const bH = 26;
+      const elScaleMax = Math.max(m.totalBuildingEl, m.hasPV ? m.solceller : 0, 0.5);
+
+      let elRowSvg = '';
+      let curX = bX;
+      const elRowY = pCTop + 46;
+      elSegs.forEach((seg, idx) => {
+        const sw = Math.max(2, (seg.val / elScaleMax) * bMaxW);
+        elRowSvg += `<rect x="${curX.toFixed(1)}" y="${elRowY}" width="${sw.toFixed(1)}" height="${bH}" ${idx === 0 ? 'rx="2"' : ''} fill="${seg.color}"/>`;
+        if (idx > 0) elRowSvg += `<line x1="${curX.toFixed(1)}" y1="${elRowY}" x2="${curX.toFixed(1)}" y2="${elRowY + bH}" stroke="#ffffff" stroke-width="1.5"/>`;
+        if (sw >= 72) {
+          elRowSvg += `<text x="${(curX + sw / 2).toFixed(1)}" y="${elRowY + 17}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700" fill="#ffffff">${fmt(seg.val)}</text>`;
+        }
+        curX += sw;
+      });
+      const elEndX = Math.max(curX, bX + 4);
+      elRowSvg += `
+        <text x="24" y="${elRowY + 17}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1f1e1b">Bygnings-el</text>
+        <text x="${(elEndX + 12).toFixed(1)}" y="${elRowY + 17}" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" fill="#1f1e1b">${fmt(m.totalBuildingEl)} kWh/m² <tspan font-weight="400" fill="#5e5a52">(${Math.round(m.totalBuildingEl * m.area).toLocaleString('da-DK')} kWh/år)</tspan></text>
+      `;
+
+      let pvRowSvg = '';
+      let legY = elRowY + 46;
+      if (m.hasPV) {
+        const pvRowY = elRowY + 38;
+        const selfW = Math.max(0, (m.pvSelfUsed / elScaleMax) * bMaxW);
+        const expW = showPVExp ? Math.max(0, (m.pvExported / elScaleMax) * bMaxW) : 0;
+        if (selfW > 1) {
+          pvRowSvg += `<rect x="${bX}" y="${pvRowY}" width="${selfW.toFixed(1)}" height="${bH}" rx="2" fill="${t.solarPV}"/>`;
+          if (selfW >= 64) pvRowSvg += `<text x="${(bX + selfW / 2).toFixed(1)}" y="${pvRowY + 17}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700" fill="#ffffff">${fmt(m.pvSelfUsed)}</text>`;
+        }
+        if (expW > 1) {
+          pvRowSvg += `<rect x="${(bX + selfW).toFixed(1)}" y="${pvRowY}" width="${expW.toFixed(1)}" height="${bH}" rx="2" fill="${t.pvExport}"/>`;
+          if (selfW > 1) pvRowSvg += `<line x1="${(bX + selfW).toFixed(1)}" y1="${pvRowY}" x2="${(bX + selfW).toFixed(1)}" y2="${pvRowY + bH}" stroke="#ffffff" stroke-width="1.5"/>`;
+          if (expW >= 64) pvRowSvg += `<text x="${(bX + selfW + expW / 2).toFixed(1)}" y="${pvRowY + 17}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700" fill="#ffffff">${fmt(m.pvExported)}</text>`;
+        }
+        const pvEndX = bX + selfW + expW;
+        pvRowSvg += `
+          <text x="24" y="${pvRowY + 17}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#21633b">Solceller (PV)</text>
+          <text x="${(pvEndX + 12).toFixed(1)}" y="${pvRowY + 17}" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" fill="#21633b">${fmt(m.solceller)} kWh/m² <tspan font-weight="400" fill="#5e5a52">(${Math.round(m.solceller * m.area).toLocaleString('da-DK')} kWh/år)</tspan></text>
+        `;
+        legY = pvRowY + 46;
+      }
+
+      // Kompakt forklaring for kun aktive el-poster
+      let elLegItems = elSegs.map(s => ({ label: `${s.label} (${fmt(s.val)})`, color: s.color }));
+      if (m.hasPV) {
+        elLegItems.push({ label: `PV egetforbrug (${fmt(m.pvSelfUsed)})`, color: t.solarPV });
+        if (showPVExp && m.pvExported >= 0.05) elLegItems.push({ label: `PV eksport (${fmt(m.pvExported)})`, color: t.pvExport });
+      }
+      let lx = 24;
+      const elLegSvg = elLegItems.map(it => {
+        const seg = `
+          <rect x="${lx}" y="${legY - 8}" width="11" height="9" rx="1.5" fill="${it.color}"/>
+          <text x="${lx + 15}" y="${legY}" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#5e5a52">${svgEsc(it.label)}</text>
+        `;
+        lx += it.label.length * 6.0 + 30;
+        return seg;
+      }).join('');
+
+      const totalH = legY + 22;
+      const panelCH = totalH - pCTop;
+      const panelCSvg = `
+        <g data-panel="C" data-title="${m.hasPV ? 'El & Solceller' : 'Bygnings-el'}" data-bounds="0,${pCTop},${W},${panelCH}">
+          <text x="24" y="${pCTop + 24}" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="800" fill="#1f1e1b">${m.hasPV ? 'Bygnings-el &amp; solceller' : 'El til bygningsdrift'}</text>
+          <text x="${W - 24}" y="${pCTop + 24}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#5e5a52">${m.hasPV ? `Køb fra elnet: ${fmt(m.purchasedEl)} kWh/m² · Netto BR18-el: ${fmt(m.bidragElDrift)} kWh/m²` : `Dækkes fra elnet: ${fmt(m.totalBuildingEl)} kWh/m²`}</text>
+          ${elRowSvg}
+          ${pvRowSvg}
+          ${elLegSvg}
+        </g>
+      `;
 
       return `
         <svg id="mainPlancheSvg" viewBox="0 0 ${W} ${totalH}" xmlns="http://www.w3.org/2000/svg">
           <rect width="${W}" height="${totalH}" fill="#ffffff"/>
-          ${svgContent}
+          ${panelASvg}
+          ${panelBSvg}
+          ${panelCSvg}
         </svg>
       `;
     }
 
-    // ----------------- TAB 02: SOLCELLER, SOLFANGER, PASSIV SOL & UDNYTTELSE -----------------
+    // ----------------- TAB 02: KLIMASKÆRM, VINDUER & AKTIV SOLENERGI -----------------
     function buildTab02SolarSVG() {
       const m = MODEL;
       const d = m.bexml;
       const t = m.theme;
-      const W = 1320;
+      const W = 1280;
 
-      // ---- PANEL A (TOP LEFT): PASSIVT SOLINDFALD PR. VINDUE ----
-      const activeWins = d ? d.windowList.filter(w => w.area > 0) : [];
-      const barStartX = 28;
-      const barMaxW = 340;
-      let winTicksSvg = '';
-      let winRowsSvg = '';
-      let winAxisY = 175;
-      let winSummaryY = 186;
-      let totalUnshadedKwh = Math.round(m.solPassiv * m.area);
-      let totalShadedKwh = totalUnshadedKwh;
+      // ---- PANEL A (VENSTRE): KLIMASKÆRMENS VARMETABSFORDELING (W/K OG %) ----
+      let leftBottomY = 240;
+      let panelAContent = '';
 
-      if (activeWins.length > 0) {
-        const maxWinUnshaded = Math.max(...activeWins.map(w => w.qSolUnshaded), 300);
-        const winAx = niceAxis(maxWinUnshaded, 4);
+      if (d && m.envelopeBreakdown && m.envelopeBreakdown.length > 0) {
+        const items = m.envelopeBreakdown;
+        const totalH = Math.max(0.1, items.reduce((a, x) => a + x.ua, 0));
+        const transSum = items.filter(x => x.kind !== 'vent').reduce((a, x) => a + x.ua, 0);
+        const ventSum = items.filter(x => x.kind === 'vent').reduce((a, x) => a + x.ua, 0);
+        const transPct = Math.round((transSum / totalH) * 100);
+        const ventPct = 100 - transPct;
+        const maxUa = Math.max(...items.map(x => x.ua), 1);
 
-        winRowsSvg = activeWins.map((w, idx) => {
-          const y = 92 + idx * 64;
-          const wUnsh = (w.qSolUnshaded / winAx.niceMax) * barMaxW;
-          const wNet = (w.qSolKwh / winAx.niceMax) * barMaxW;
-          const shadeLossPct = Math.round((1 - w.fShade) * 100);
+        const barX = 248;
+        const barMaxW = 242;
+        const colorByKind = {
+          opaque: t.lossTrans,
+          window: t.solarPassiv,
+          bridge: '#8c877d',
+          vent: t.lossVent
+        };
+
+        const rowsSvg = items.map((it, idx) => {
+          const y = 106 + idx * 46;
+          const bw = Math.max(3, (it.ua / maxUa) * barMaxW);
+          const pct = Math.round((it.ua / totalH) * 100);
+          const shortName = it.id.length > 26 ? it.id.slice(0, 25) + '…' : it.id;
           return `
             <g>
-              <text x="${barStartX}" y="${y}" font-family="Plus Jakarta Sans, sans-serif" font-size="11.5" font-weight="700" fill="#1f1e1b">${svgEsc(w.id)} · ${w.orient} ${w.slope}° (${fmt(w.area, 2)} m² · g=${fmt(w.g, 2)} · FF=${fmt(w.ff, 2)})</text>
-              <text x="${barStartX}" y="${y + 14}" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#5e5a52">Skygge: ${svgEsc(w.shading.id)} (hor ${w.shading.horizon}°, udh ${w.shading.overhang}°, fin ${w.shading.sidefin_left}°/${w.shading.sidefin_right}°) → −${shadeLossPct}%</text>
-              <rect x="${barStartX}" y="${y + 21}" width="${barMaxW}" height="14" rx="2" fill="#f3f0e8"/>
-              <rect x="${barStartX}" y="${y + 21}" width="${Math.max(2, wUnsh)}" height="14" rx="2" fill="#ddd6c8"/>
-              <rect x="${barStartX}" y="${y + 21}" width="${Math.max(2, wNet)}" height="14" rx="2" fill="${t.solarPassiv}"/>
-              <text x="${barStartX + barMaxW + 14}" y="${y + 32}" font-family="IBM Plex Mono, monospace" font-size="10.5" font-weight="700" fill="#1f1e1b">${Math.round(w.qSolKwh)} kWh/år <tspan fill="#5e5a52" font-weight="500">(${fmt(w.qSolKwh / m.area, 1)} kWh/m²)</tspan></text>
-              <text x="${barStartX + barMaxW + 14}" y="${y + 44}" font-family="IBM Plex Mono, monospace" font-size="8.8" fill="#8c877d">Før skygge: ${Math.round(w.qSolUnshaded)} kWh/år</text>
+              <text x="24" y="${y + 4}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1f1e1b">${svgEsc(shortName)}</text>
+              <text x="24" y="${y + 19}" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#7a756c">${svgEsc(it.detail)}</text>
+              <rect x="${barX}" y="${y - 4}" width="${barMaxW}" height="15" rx="2" fill="#f2f0ea"/>
+              <rect x="${barX}" y="${y - 4}" width="${bw.toFixed(1)}" height="15" rx="2" fill="${colorByKind[it.kind] || t.lossTrans}"/>
+              <text x="${barX + barMaxW + 12}" y="${y + 7}" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" fill="#1f1e1b">${fmt(it.ua, it.ua >= 100 ? 0 : 1)} W/K</text>
+              <text x="616" y="${y + 7}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#5e5a52">${pct} %</text>
             </g>
           `;
         }).join('');
 
-        winAxisY = 92 + activeWins.length * 64 + 6;
-        winTicksSvg = winAx.ticks.map(tk => {
-          const tx = barStartX + (tk / winAx.niceMax) * barMaxW;
-          return `
-            <line x1="${tx}" y1="84" x2="${tx}" y2="${winAxisY - 6}" stroke="#eae6dd" stroke-width="0.9" stroke-dasharray="2 2"/>
-            <line x1="${tx}" y1="${winAxisY - 4}" x2="${tx}" y2="${winAxisY + 1}" stroke="#8c877d" stroke-width="1"/>
-            <text x="${tx}" y="${winAxisY + 12}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="#7a756c">${Math.round(tk)}</text>
-          `;
-        }).join('');
-
-        winSummaryY = winAxisY + 26;
-        totalUnshadedKwh = activeWins.reduce((a, w) => a + w.qSolUnshaded, 0);
-        totalShadedKwh = activeWins.reduce((a, w) => a + w.qSolKwh, 0);
-      } else {
-        winRowsSvg = `
-          <rect x="28" y="84" width="600" height="84" rx="5" fill="#faf9f6" stroke="#dedad0" stroke-dasharray="3 2"/>
-          <text x="44" y="114" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#5e5a52">Standalone _res.xml indlæst uden vinduesgeometri (.bexml)</text>
-          <text x="44" y="136" font-family="IBM Plex Mono, monospace" font-size="10" fill="#7a756c">Samlet passivt solindfald fra Be18 resultatfil: ${Math.round(totalShadedKwh)} kWh/år (${fmt(m.solPassiv)} kWh/m²)</text>
-          <text x="44" y="154" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#8c877d">Træk også tilhørende .bexml-fil ind for opdeling pr. vindue og skyggeforhold.</text>
-        `;
-      }
-
-      // ---- PANEL B (TOP RIGHT): SOLCELLER & SOLFANGER ----
-      let rightY = 82;
-      const panelRightX = 676;
-      const panelRightW = 620;
-      const trackW = 588;
-
-      const pvCardsSvg = m.pvCalculated.map((u, idx) => {
-        const y = rightY;
-        if (u.fromResOnly) {
-          rightY += 94;
-          const pvSelfRatio = m.solceller > 0 ? (m.pvSelfUsed / m.solceller) : 0;
-          const uSelf = u.kwhM2 * pvSelfRatio;
-          const uExp = Math.max(0, u.kwhM2 - uSelf);
-          const barRatio = Math.min(1, u.kwhM2 / 15.0);
-          return `
-            <rect x="${panelRightX}" y="${y}" width="${panelRightW}" height="84" rx="5" fill="#f4f8f5" stroke="#b8d9c4"/>
-            <text x="${panelRightX + 16}" y="${y + 22}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1f1e1b">Solcelleydelse (_res.xml 1:1)</text>
-            <text x="${panelRightX + panelRightW - 16}" y="${y + 22}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="#21633b">${fmt(u.kwhM2, 1)} kWh/m²</text>
-            <text x="${panelRightX + 16}" y="${y + 40}" font-family="IBM Plex Mono, monospace" font-size="9.8" fill="#5e5a52">Officiel Be18 eksport: ${Math.round(u.kwhYear)} kWh/år (${fmt(u.kwhM2, 1)} kWh/m² etageareal)</text>
-            <rect x="${panelRightX + 16}" y="${y + 52}" width="${trackW}" height="12" rx="2" fill="#dfece3"/>
-            <rect x="${panelRightX + 16}" y="${y + 52}" width="${Math.max(4, barRatio * trackW)}" height="12" rx="2" fill="${t.solarPV}"/>
-            <text x="${panelRightX + 16}" y="${y + 76}" font-family="IBM Plex Mono, monospace" font-size="8.8" fill="#21633b">Fysisk månedlig andel: ${fmt(uSelf)} kWh/m² egetforbrug · ${fmt(uExp)} kWh/m² eksport</text>
-          `;
-        }
-        const isActive = u.activeAreaM2 > 0;
-        if (!isActive) {
-          rightY += 42;
-          return `
-            <rect x="${panelRightX}" y="${y}" width="${panelRightW}" height="34" rx="4" fill="#faf9f6" stroke="#dedad0" stroke-dasharray="3 2"/>
-            <text x="${panelRightX + 14}" y="${y + 21}" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600" fill="#8c877d">Solcelleanlæg ${idx + 1} — ${svgEsc(u.name)} (${u.orient} · ${u.slope}°) · Ikke aktiv i BEXML (${fmt(u.specAreaM2, 1)} m²)</text>
-          `;
-        }
-        rightY += 94;
-        const irradRatio = Math.min(1, u.irradM2 / 1160.0);
-        const fillW = Math.max(4, irradRatio * trackW);
-        const pvSelfRatio = m.solceller > 0 ? (m.pvSelfUsed / m.solceller) : 0;
-        const uSelf = u.kwhM2 * pvSelfRatio;
-        const uExp = Math.max(0, u.kwhM2 - uSelf);
-        return `
-          <rect x="${panelRightX}" y="${y}" width="${panelRightW}" height="84" rx="5" fill="#f4f8f5" stroke="#b8d9c4"/>
-          <text x="${panelRightX + 16}" y="${y + 22}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1f1e1b">Solcelleanlæg ${idx + 1} — ${svgEsc(u.name)} (${u.orient} · ${u.slope}° · rot +${d ? d.rotation : 0}°)</text>
-          <text x="${panelRightX + panelRightW - 16}" y="${y + 22}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="#21633b">${fmt(u.activeAreaM2, 1)} m² → ${fmt(u.kwhM2, 1)} kWh/m²</text>
-          <text x="${panelRightX + 16}" y="${y + 40}" font-family="IBM Plex Mono, monospace" font-size="9.8" fill="#5e5a52">${fmt(u.kwp, 2)} kWp · ${Math.round(u.kwhYear)} kWh/år (${Math.round(u.kwhPerM2Panel)} kWh/m² panel) · Indstråling ${Math.round(u.irradM2)} / 1160 kWh/m² (${Math.round(irradRatio * 100)}%)</text>
-          <rect x="${panelRightX + 16}" y="${y + 52}" width="${trackW}" height="12" rx="2" fill="#dfece3"/>
-          <rect x="${panelRightX + 16}" y="${y + 52}" width="${fillW}" height="12" rx="2" fill="${idx % 2 === 0 ? t.solarPV : t.solarPV2}"/>
-          <text x="${panelRightX + 16}" y="${y + 76}" font-family="IBM Plex Mono, monospace" font-size="8.8" fill="#21633b">Fysisk månedlig andel: ${fmt(uSelf)} kWh/m² egetforbrug · ${fmt(uExp)} kWh/m² eksport</text>
-        `;
-      }).join('');
-
-      const scCardsSvg = m.scCalculated.map((u, idx) => {
-        const y = rightY;
-        if (u.fromResOnly) {
-          rightY += 94;
-          const dhwShare = m.totalDHWGross > 0 ? Math.min(1, u.utilizedKwhM2 / m.totalDHWGross) : 0;
-          return `
-            <rect x="${panelRightX}" y="${y}" width="${panelRightW}" height="84" rx="5" fill="#fdf6ef" stroke="#ebd3bc"/>
-            <text x="${panelRightX + 16}" y="${y + 22}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1f1e1b">Solvarmeanlæg (_res.xml 1:1)</text>
-            <text x="${panelRightX + panelRightW - 16}" y="${y + 22}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="#c86d24">${fmt(u.utilizedKwhM2, 1)} kWh/m²</text>
-            <text x="${panelRightX + 16}" y="${y + 40}" font-family="IBM Plex Mono, monospace" font-size="9.8" fill="#5e5a52">Officiel Be18 eksport: ${Math.round(u.utilizedKwhYear)} kWh/år (VBV ${fmt(m.scDhwHeat)} + Rum ${fmt(m.scSpaceHeat)} kWh/m²)</text>
-            <rect x="${panelRightX + 16}" y="${y + 52}" width="${trackW}" height="12" rx="2" fill="#f3e4d6"/>
-            <rect x="${panelRightX + 16}" y="${y + 52}" width="${Math.max(4, dhwShare * trackW)}" height="12" rx="2" fill="${t.solarThermal}"/>
-            <text x="${panelRightX + 16}" y="${y + 76}" font-family="IBM Plex Mono, monospace" font-size="8.8" fill="#9c5319">Dækker ${fmt(m.scDhwHeat)} af ${fmt(m.totalDHWGross)} kWh/m² brutto VBV-behov</text>
-          `;
-        }
-        const isActive = u.activeAreaM2 > 0;
-        if (!isActive) {
-          rightY += 42;
-          return `
-            <rect x="${panelRightX}" y="${y}" width="${panelRightW}" height="34" rx="4" fill="#faf9f6" stroke="#dedad0" stroke-dasharray="3 2"/>
-            <text x="${panelRightX + 14}" y="${y + 21}" font-family="Plus Jakarta Sans, sans-serif" font-size="11" font-weight="600" fill="#8c877d">Solfanger — ${svgEsc(u.name)} (${u.orient} · ${u.slope}°) · Ikke aktiv i BEXML (${fmt(u.specAreaM2, 1)} m²)</text>
-          `;
-        }
-        rightY += 94;
-        const dhwShare = m.totalDHWGross > 0 ? Math.min(1, u.utilizedKwhM2 / m.totalDHWGross) : 0;
-        const fillW = Math.max(4, dhwShare * trackW);
-        return `
-          <rect x="${panelRightX}" y="${y}" width="${panelRightW}" height="84" rx="5" fill="#fdf6ef" stroke="#ebd3bc"/>
-          <text x="${panelRightX + 16}" y="${y + 22}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1f1e1b">Solfanger — ${svgEsc(u.name)} (${u.orient} · ${u.slope}° · rot +${d ? d.rotation : 0}°)</text>
-          <text x="${panelRightX + panelRightW - 16}" y="${y + 22}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="#c86d24">${fmt(u.activeAreaM2, 1)} m² → ${fmt(u.utilizedKwhM2, 1)} kWh/m²</text>
-          <text x="${panelRightX + 16}" y="${y + 40}" font-family="IBM Plex Mono, monospace" font-size="9.8" fill="#5e5a52">η₀=${fmt(u.ny0, 2)} · kreds=${fmt(u.ny_loop, 2)} · a₁=${fmt(u.heat_loss_coef, 1)} · Tilskud (Rum+VBV): ${Math.round(u.utilizedKwhYear)} kWh/år (${Math.round(dhwShare * 100)}% af VBV)</text>
-          <rect x="${panelRightX + 16}" y="${y + 52}" width="${trackW}" height="12" rx="2" fill="#f3e4d6"/>
-          <rect x="${panelRightX + 16}" y="${y + 52}" width="${fillW}" height="12" rx="2" fill="${t.solarThermal}"/>
-          <text x="${panelRightX + 16}" y="${y + 76}" font-family="IBM Plex Mono, monospace" font-size="8.8" fill="#9c5319">Dækker ${fmt(m.scDhwHeat)} af ${fmt(m.totalDHWGross)} kWh/m² brutto VBV-behov (${d ? d.dhw.vol : 180} L beholder)</text>
-        `;
-      }).join('');
-
-      const topSectionBottom = Math.max(winSummaryY + 46, rightY + 12);
-
-      // ---- PANEL C (BOTTOM LEFT): SBI 213 UDNYTTELSESKURVE MED 12 MÅNEDSPUNKTER ----
-      const botY = topSectionBottom + 16;
-      const cX = 76;
-      const cY = botY + 58;
-      const cW = 550;
-      const cH = 220;
-      const maxGammaPlot = Math.max(3.5, Math.min(6.0, Math.ceil(Math.max(...m.monthly.map(x => x.mGamma)) * 1.08 * 2) / 2));
-
-      let curvePts = '';
-      let limitPts = `M ${(cX + (1.0 / maxGammaPlot) * cW).toFixed(1)} ${cY}`;
-      const aP = m.aParam;
-      for (let gVal = 0.05; gVal <= maxGammaPlot; gVal += 0.05) {
-        const etaVal = Math.abs(gVal - 1.0) < 1e-4 ? aP / (aP + 1) : (1 - Math.pow(gVal, aP)) / (1 - Math.pow(gVal, aP + 1));
-        const px = cX + (gVal / maxGammaPlot) * cW;
-        const py = cY + cH - (etaVal * cH);
-        curvePts += (curvePts === '' ? 'M ' : ' L ') + `${px.toFixed(1)} ${py.toFixed(1)}`;
-        if (gVal >= 1.0) {
-          const pyLim = cY + cH - ((1.0 / gVal) * cH);
-          limitPts += ` L ${px.toFixed(1)} ${pyLim.toFixed(1)}`;
-        }
-      }
-
-      const yGridC = [0, 0.25, 0.5, 0.75, 1.0].map(v => {
-        const gy = cY + cH - v * cH;
-        return `
-          <line x1="${cX}" y1="${gy}" x2="${cX + cW}" y2="${gy}" stroke="#e7e3da" stroke-width="1" stroke-dasharray="3 3"/>
-          <text x="${cX - 8}" y="${gy + 3}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="#5e5a52">${Math.round(v * 100)}%</text>
-        `;
-      }).join('');
-
-      const xStep = maxGammaPlot > 4 ? 1.0 : 0.5;
-      let xGridC = '';
-      for (let gv = 0; gv <= maxGammaPlot + 0.01; gv += xStep) {
-        const gx = cX + (gv / maxGammaPlot) * cW;
-        xGridC += `
-          <line x1="${gx}" y1="${cY}" x2="${gx}" y2="${cY + cH}" stroke="#ece8df" stroke-width="1" stroke-dasharray="3 3"/>
-          <text x="${gx}" y="${cY + cH + 15}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9" fill="#5e5a52">${fmt(gv, 1)}</text>
-        `;
-      }
-
-      const placedLbls = [];
-      const monthDots = m.monthly.map((mo, i) => {
-        const gClamped = Math.min(maxGammaPlot, mo.mGamma);
-        const px = cX + (gClamped / maxGammaPlot) * cW;
-        const py = cY + cH - (mo.mEta * cH);
-        const isWinter = mo.mNetSpace > 0.5;
-        const dotColor = isWinter ? t.supplyHeat : (mo.mNetSpace > 0.05 ? t.solarPassiv : '#7a756c');
-        let lblSvg = '';
-        if ([0, 2, 3, 4, 6, 9, 11].includes(i)) {
-          const candidates = [
-            { dx: 0, dy: 14 },
-            { dx: 0, dy: -9 },
-            { dx: 20, dy: 14 },
-            { dx: -20, dy: 14 },
-            { dx: 0, dy: 26 },
-            { dx: 24, dy: 4 }
-          ];
-          for (const cand of candidates) {
-            const lx = px + cand.dx;
-            const ly = py + cand.dy;
-            if (lx < cX + 16 || lx > cX + cW - 16) continue;
-            if (ly < cY + 10 || ly > cY + cH - 4) continue;
-            const collides = placedLbls.some(p => Math.abs(p.x - lx) < 26 && Math.abs(p.y - ly) < 13);
-            if (!collides) {
-              placedLbls.push({ x: lx, y: ly });
-              lblSvg = `<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="700" fill="#1f1e1b">${mo.month}</text>`;
-              break;
-            }
-          }
-        }
-        return `
-          <circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.2" fill="${dotColor}" stroke="#ffffff" stroke-width="1.3"/>
-          ${lblSvg}
-        `;
-      }).join('');
-
-      // ---- PANEL D (BOTTOM RIGHT): MÅNEDLIG SOLPRODUKTION & UDNYTTELSE ----
-      const dX = 720;
-      const dY = cY;
-      const dW = 568;
-      const dH = cH;
-      const maxSolarM = Math.max(...m.monthly.map(mo => Math.max(mo.mSolPassiv, mo.mSolfanger, mo.mPV)), 1.5);
-      const dAx = niceAxis(maxSolarM, 4);
-      const dSy = dH / dAx.niceMax;
-      const dColStep = dW / 12;
-
-      const dGrid = dAx.ticks.map(tk => {
-        const gy = dY + dH - tk * dSy;
-        return `
-          <line x1="${dX}" y1="${gy}" x2="${dX + dW}" y2="${gy}" stroke="#e7e3da" stroke-width="1" stroke-dasharray="3 3"/>
-          <text x="${dX - 8}" y="${gy + 3}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="#5e5a52">${fmt(tk, dAx.step < 1 ? 1 : 0)}</text>
-        `;
-      }).join('');
-
-      const dBars = m.monthly.map((mo, i) => {
-        const x = dX + i * dColStep + 6;
-        const hSolU = mo.mUtilSol * dSy;
-        const hSolUnu = (mo.mSolPassiv - mo.mUtilSol) * dSy;
-        const hSC = mo.mSolfanger * dSy;
-        const hPV = mo.mPV * dSy;
-        const base = dY + dH;
-        return `
-          <g>
-            <rect x="${x}" y="${base - hSolU}" width="11" height="${hSolU}" fill="${t.solarPassiv}"/>
-            <rect x="${x}" y="${base - hSolU - hSolUnu}" width="11" height="${hSolUnu}" fill="${t.unutilized}"/>
-            ${hSC > 0.3 ? `<rect x="${x + 13}" y="${base - hSC}" width="11" height="${hSC}" rx="1" fill="${t.solarThermal}"/>` : ''}
-            ${hPV > 0.3 ? `<rect x="${x + 26}" y="${base - hPV}" width="11" height="${hPV}" rx="1" fill="${t.solarPV}"/>` : ''}
-            <text x="${x + 18}" y="${base + 15}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.8" font-weight="600" fill="#1f1e1b">${mo.month}</text>
+        const legY = 106 + items.length * 46 + 18;
+        leftBottomY = legY + 20;
+        panelAContent = `
+          <text x="24" y="28" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="800" fill="#1f1e1b">Varmetabsfordeling i klimaskærmen</text>
+          <text x="24" y="62" font-family="Plus Jakarta Sans, sans-serif" font-size="26" font-weight="800" fill="#1f1e1b">${Math.round(totalH).toLocaleString('da-DK')} <tspan font-size="12.5" font-weight="600" fill="#5e5a52">W/K (${fmt(totalH / m.area, 2)} W/m²K)</tspan></text>
+          <text x="24" y="82" font-family="IBM Plex Mono, monospace" font-size="10" fill="#5e5a52">Transmission ${transPct} % (${Math.round(transSum)} W/K) · Ventilation &amp; infiltration ${ventPct} % (${Math.round(ventSum)} W/K)</text>
+          ${rowsSvg}
+          <g font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#5e5a52">
+            <rect x="24" y="${legY - 8}" width="10" height="8" rx="1.5" fill="${t.lossTrans}"/><text x="38" y="${legY}">Opake flader</text>
+            <rect x="128" y="${legY - 8}" width="10" height="8" rx="1.5" fill="${t.solarPassiv}"/><text x="142" y="${legY}">Vinduer</text>
+            <rect x="206" y="${legY - 8}" width="10" height="8" rx="1.5" fill="#8c877d"/><text x="220" y="${legY}">Kuldebroer</text>
+            <rect x="302" y="${legY - 8}" width="10" height="8" rx="1.5" fill="${t.lossVent}"/><text x="316" y="${legY}">Ventilation</text>
           </g>
         `;
-      }).join('');
+      } else {
+        const transShare = Math.round((m.lossTrans / Math.max(0.1, m.lossTrans + m.lossVent)) * 100);
+        const ventShare = 100 - transShare;
+        panelAContent = `
+          <text x="24" y="28" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="800" fill="#1f1e1b">Varmetabsfordeling</text>
+          <text x="24" y="62" font-family="Plus Jakarta Sans, sans-serif" font-size="22" font-weight="800" fill="#1f1e1b">${fmt(m.spaceHeatGross)} <tspan font-size="12" font-weight="600" fill="#5e5a52">kWh/m² år (brutto)</tspan></text>
+          <text x="24" y="96" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1f1e1b">Transmission (${transShare} %)</text>
+          <rect x="24" y="106" width="${(transShare / 100) * 560}" height="18" rx="2" fill="${t.lossTrans}"/>
+          <text x="24" y="148" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1f1e1b">Ventilation &amp; infiltration (${ventShare} %)</text>
+          <rect x="24" y="158" width="${(ventShare / 100) * 560}" height="18" rx="2" fill="${t.lossVent}"/>
+          <text x="24" y="208" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#7a756c">Indlæs tilhørende .bexml-fil for opdeling pr. bygningsdel (tag, vægge, gulv, vinduer).</text>
+        `;
+      }
 
-      const totalH = cY + cH + 62;
+      // ---- PANEL B (HØJRE): VINDUERNES ENERGIBALANCE & AKTIVE SOLANLÆG ----
+      const pBX = 668;
+      let rightY = 106;
+      let winSectionSvg = '';
 
+      if (d && m.windowBalance && m.windowBalance.length > 0) {
+        // Gruppér efter orientering hvis der er over 6 vinduesrækker, ellers vis hver enkelt
+        let winRows = m.windowBalance;
+        if (winRows.length > 6) {
+          const byOri = {};
+          winRows.forEach(w => {
+            const key = w.orient || 'S';
+            if (!byOri[key]) byOri[key] = { id: `Facade ${key}`, orient: key, area: 0, qSolKwh: 0, qUtilSolKwh: 0, qLossKwh: 0, netKwh: 0, fShadeSum: 0, cnt: 0 };
+            byOri[key].area += w.area;
+            byOri[key].qSolKwh += w.qSolKwh;
+            byOri[key].qUtilSolKwh += w.qUtilSolKwh;
+            byOri[key].qLossKwh += w.qLossKwh;
+            byOri[key].netKwh += w.netKwh;
+            byOri[key].fShadeSum += w.fShade;
+            byOri[key].cnt += 1;
+          });
+          winRows = Object.values(byOri).map(o => ({ ...o, fShade: o.fShadeSum / o.cnt }));
+        }
+
+        const totSol = winRows.reduce((a, w) => a + w.qSolKwh, 0);
+        const totLoss = winRows.reduce((a, w) => a + w.qLossKwh, 0);
+        const maxWinVal = Math.max(...winRows.map(w => Math.max(w.qSolKwh, w.qLossKwh)), 100);
+        const wBarX = pBX + 196;
+        const wBarMaxW = 240;
+
+        winSectionSvg = `
+          <text x="${pBX}" y="28" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="800" fill="#1f1e1b">Vinduer — solindfald vs. varmetab</text>
+          <text x="${pBX}" y="62" font-family="Plus Jakarta Sans, sans-serif" font-size="24" font-weight="800" fill="#1f1e1b">${Math.round(totSol).toLocaleString('da-DK')} <tspan font-size="12" font-weight="600" fill="#5e5a52">kWh/år solindfald · tab ${Math.round(totLoss).toLocaleString('da-DK')} kWh/år</tspan></text>
+          <g font-family="Plus Jakarta Sans, sans-serif" font-size="10" fill="#5e5a52">
+            <rect x="${pBX}" y="74" width="10" height="8" rx="1.5" fill="${t.solarPassiv}"/><text x="${pBX + 14}" y="82">Solindfald (kWh/år)</text>
+            <rect x="${pBX + 146}" y="74" width="10" height="8" rx="1.5" fill="${t.lossTrans}"/><text x="${pBX + 160}" y="82">Varmetab i fyringssæson</text>
+            <text x="${W - 24}" y="82" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#7a756c">Netto (udnyttet − tab)</text>
+          </g>
+        `;
+
+        winRows.forEach((w, idx) => {
+          const y = rightY + idx * 46;
+          const bwSol = Math.max(2, (w.qSolKwh / maxWinVal) * wBarMaxW);
+          const bwLoss = Math.max(2, (w.qLossKwh / maxWinVal) * wBarMaxW);
+          const shortW = w.id.length > 21 ? w.id.slice(0, 20) + '…' : w.id;
+          const shadePct = Math.round((1 - (w.fShade ?? 1)) * 100);
+          const netVal = Math.round(w.qUtilSolKwh - w.qLossKwh);
+          const netColor = netVal >= 0 ? '#21633b' : '#a84232';
+
+          winSectionSvg += `
+            <g>
+              <text x="${pBX}" y="${y + 4}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1f1e1b">${svgEsc(shortW)}</text>
+              <text x="${pBX}" y="${y + 19}" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#7a756c">${w.orient} · ${fmt(w.area, 1)} m²${shadePct > 2 ? ` · skygge −${shadePct}%` : ''}</text>
+
+              <rect x="${wBarX}" y="${y - 6}" width="${wBarMaxW}" height="9" rx="1.5" fill="#f5f3ed"/>
+              <rect x="${wBarX}" y="${y - 6}" width="${bwSol.toFixed(1)}" height="9" rx="1.5" fill="${t.solarPassiv}"/>
+              <rect x="${wBarX}" y="${y + 6}" width="${wBarMaxW}" height="9" rx="1.5" fill="#f5f3ed"/>
+              <rect x="${wBarX}" y="${y + 6}" width="${bwLoss.toFixed(1)}" height="9" rx="1.5" fill="${t.lossTrans}"/>
+
+              <text x="${W - 24}" y="${y + 4}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" fill="${netColor}">${netVal >= 0 ? '+' : '−'}${Math.abs(netVal).toLocaleString('da-DK')} kWh</text>
+              <text x="${W - 24}" y="${y + 18}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="#7a756c">${Math.round(w.qSolKwh)} / ${Math.round(w.qLossKwh)}</text>
+            </g>
+          `;
+        });
+        rightY += winRows.length * 46 + 10;
+      } else {
+        winSectionSvg = `
+          <text x="${pBX}" y="28" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="800" fill="#1f1e1b">Passivt solindfald</text>
+          <text x="${pBX}" y="62" font-family="Plus Jakarta Sans, sans-serif" font-size="24" font-weight="800" fill="#1f1e1b">${fmt(m.solPassiv)} <tspan font-size="12" font-weight="600" fill="#5e5a52">kWh/m² år (${Math.round(m.solPassiv * m.area).toLocaleString('da-DK')} kWh/år)</tspan></text>
+          <text x="${pBX}" y="88" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#7a756c">Indlæs tilhørende .bexml-fil for opdeling pr. vindue og orientering.</text>
+        `;
+        rightY = 120;
+      }
+
+      // Aktive solanlæg (KUN hvis aktive PV eller aktive Solfangere findes!)
+      let activeSolarSvg = '';
+      const activePVs = m.pvCalculated.filter(u => u.fromResOnly ? u.kwhYear > 0 : u.activeAreaM2 > 0);
+      const activeSCs = m.scCalculated.filter(u => u.fromResOnly ? u.utilizedKwhYear > 0 : u.activeAreaM2 > 0);
+
+      if (activePVs.length > 0 || activeSCs.length > 0) {
+        const secY = rightY + 14;
+        const secTitle = (activePVs.length && activeSCs.length)
+          ? 'Aktive solceller & solvarme'
+          : (activePVs.length ? 'Aktive solceller (PV)' : 'Aktiv solvarme (solfanger)');
+        activeSolarSvg += `
+          <line x1="${pBX}" y1="${secY - 12}" x2="${W - 24}" y2="${secY - 12}" stroke="#e4e0d5" stroke-width="1"/>
+          <text x="${pBX}" y="${secY + 12}" font-family="Plus Jakarta Sans, sans-serif" font-size="14" font-weight="800" fill="#1f1e1b">${secTitle}</text>
+        `;
+        let sy = secY + 38;
+        const barW = 588;
+
+        activePVs.forEach(u => {
+          const share = Math.min(1, u.fromResOnly ? (u.kwhM2 / Math.max(10, u.kwhM2)) : (u.irradM2 / 1160));
+          const meta = u.fromResOnly
+            ? `Officiel Be18 eksport · ${Math.round(u.kwhYear).toLocaleString('da-DK')} kWh/år`
+            : `${fmt(u.activeAreaM2, 0)} m² · ${u.orient} ${u.slope}° · ${fmt(u.kwp, 1)} kWp · ${Math.round(u.kwhYear).toLocaleString('da-DK')} kWh/år`;
+          activeSolarSvg += `
+            <text x="${pBX}" y="${sy}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1f1e1b">Solceller — ${svgEsc(u.name)}</text>
+            <text x="${W - 24}" y="${sy}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="#21633b">${fmt(u.kwhM2)} kWh/m²</text>
+            <text x="${pBX}" y="${sy + 15}" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#5e5a52">${svgEsc(meta)}</text>
+            <rect x="${pBX}" y="${sy + 23}" width="${barW}" height="10" rx="2" fill="#e6efe9"/>
+            <rect x="${pBX}" y="${sy + 23}" width="${Math.max(8, share * barW).toFixed(1)}" height="10" rx="2" fill="${t.solarPV}"/>
+          `;
+          sy += 56;
+        });
+
+        activeSCs.forEach(u => {
+          const dhwShare = m.totalDHWGross > 0 ? Math.min(1, u.utilizedKwhM2 / m.totalDHWGross) : 0.5;
+          const meta = u.fromResOnly
+            ? `Officiel Be18 eksport · ${Math.round(u.utilizedKwhYear).toLocaleString('da-DK')} kWh/år · Dækker ${Math.round(dhwShare * 100)} % af VBV`
+            : `${fmt(u.activeAreaM2, 1)} m² · ${u.orient} ${u.slope}° · ${Math.round(u.utilizedKwhYear).toLocaleString('da-DK')} kWh/år · Dækker ${Math.round(dhwShare * 100)} % af VBV`;
+          activeSolarSvg += `
+            <text x="${pBX}" y="${sy}" font-family="Plus Jakarta Sans, sans-serif" font-size="12" font-weight="700" fill="#1f1e1b">Solfanger — ${svgEsc(u.name)}</text>
+            <text x="${W - 24}" y="${sy}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="12" font-weight="700" fill="#c86d24">${fmt(u.utilizedKwhM2)} kWh/m²</text>
+            <text x="${pBX}" y="${sy + 15}" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#5e5a52">${svgEsc(meta)}</text>
+            <rect x="${pBX}" y="${sy + 23}" width="${barW}" height="10" rx="2" fill="#f3e6d8"/>
+            <rect x="${pBX}" y="${sy + 23}" width="${Math.max(8, dhwShare * barW).toFixed(1)}" height="10" rx="2" fill="${t.solarThermal}"/>
+          `;
+          sy += 56;
+        });
+        rightY = sy;
+      }
+
+      const totalH = Math.max(leftBottomY, rightY + 14, 380);
       return `
         <svg id="mainPlancheSvg" viewBox="0 0 ${W} ${totalH}" xmlns="http://www.w3.org/2000/svg">
           <rect width="${W}" height="${totalH}" fill="#ffffff"/>
-
-          <!-- PANEL A -->
-          <text x="28" y="34" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" fill="#c85a3d">A // PASSIVT SOLINDFALD PR. VINDUE (SAMLET NETTO: ${fmt(m.solPassiv)} KWH/M²)</text>
-          <text x="28" y="52" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#5e5a52">Grå bjælke: før skygger · Gul bjælke: netto efter horisont, udhæng &amp; finner · Skala i kWh/år</text>
-          ${winTicksSvg}
-          ${winRowsSvg}
-          ${activeWins.length > 0 ? `<line x1="${barStartX}" y1="${winAxisY - 4}" x2="${barStartX + barMaxW}" y2="${winAxisY - 4}" stroke="#8c877d" stroke-width="1"/>` : ''}
-          <rect x="28" y="${winSummaryY}" width="600" height="32" rx="4" fill="#faf8f5" stroke="#dedad0"/>
-          <text x="40" y="${winSummaryY + 20}" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="#1f1e1b">
-            Samlet vindues-solindfald: ${Math.round(totalShadedKwh)} kWh/år (${fmt(m.solPassiv)} kWh/m²) · Nyttiggjort i varme: ${fmt(m.utilizedSolPassiv)} kWh/m²${activeWins.length > 0 ? ` (før skygge ${Math.round(totalUnshadedKwh)} kWh)` : ''}
-          </text>
-
-          <line x1="654" y1="22" x2="654" y2="${topSectionBottom - 10}" stroke="#e4e0d5" stroke-width="1"/>
-
-          <!-- PANEL B -->
-          <text x="676" y="34" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" fill="#21633b">B // SOLCELLER (${fmt(m.solceller)} KWH/M²) &amp; SOLFANGER (${fmt(m.utilizedSolfanger)} KWH/M²)</text>
-          <text x="676" y="52" font-family="Plus Jakarta Sans, sans-serif" font-size="11" fill="#5e5a52">${d ? `Alle anlæg fra BEXML-fil inkl. bygningsrotation (+${d.rotation}°) · Inaktive anlæg (0 m²) vises nedtonet` : `Samlet produktion direkte fra officiel Be18 resultatfil (_res.xml)`}</text>
-          ${pvCardsSvg}
-          ${scCardsSvg}
-
-          <line x1="20" y1="${topSectionBottom}" x2="${W - 20}" y2="${topSectionBottom}" stroke="#e4e0d5" stroke-width="1"/>
-
-          <!-- PANEL C -->
-          <text x="28" y="${botY + 14}" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" fill="#c85a3d">C // SBI 213 UDNYTTELSESGRAD η(γ) FOR ALLE 12 MÅNEDER (τ = ${m.tauHours} t)</text>
-          <text x="28" y="${botY + 30}" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#5e5a52">Viser hvorfor sommervarme (højt γ) udluftes, mens vinterens sol/intern varme (lavt γ) udnyttes ~100%</text>
-          <rect x="${cX}" y="${cY}" width="${cW}" height="${cH}" fill="#fcfbf9" stroke="#dedad0"/>
-          ${yGridC}
-          ${xGridC}
-          <path d="${limitPts}" fill="none" stroke="#9e988e" stroke-width="1.4" stroke-dasharray="4 3"/>
-          <path d="${curvePts}" fill="none" stroke="${t.supplyHeat}" stroke-width="2.4"/>
-          ${monthDots}
-          <text x="${cX + cW / 2}" y="${cY + cH + 34}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#5e5a52">Varmetilskudsforhold γ = Q_gratisvarme / Q_varmetab</text>
-          <text x="${cX + cW - 10}" y="${cY + 18}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9" fill="#7a756c">Stiplet: teoretisk grænse 1/γ</text>
-
-          <!-- PANEL D -->
-          <text x="676" y="${botY + 14}" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" fill="#21633b">D // MÅNEDLIG SOLPRODUKTION &amp; UDNYTTELSE (KWH/M² PR. MÅNED)</text>
-          <text x="676" y="${botY + 30}" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#5e5a52">Gul: Passiv sol nyttiggjort · Grå: Udluftet · Orange: Solfanger · Grøn: Solceller el</text>
-          <rect x="${dX}" y="${dY}" width="${dW}" height="${dH}" fill="#fcfbf9" stroke="#dedad0"/>
-          ${dGrid}
-          <line x1="${dX}" y1="${dY + dH}" x2="${dX + dW}" y2="${dY + dH}" stroke="#1f1e1b" stroke-width="1.2"/>
-          ${dBars}
-          <text x="${dX - 36}" y="${dY + dH / 2}" transform="rotate(-90 ${dX - 36} ${dY + dH / 2})" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#5e5a52">kWh/m² pr. md</text>
+          <g data-panel="A" data-title="Klimaskærm" data-bounds="0,0,636,${totalH}">
+            ${panelAContent}
+          </g>
+          <line x1="640" y1="16" x2="640" y2="${totalH - 16}" stroke="#e4e0d5" stroke-width="1"/>
+          <g data-panel="B" data-title="Vinduer & Sol" data-bounds="644,0,636,${totalH}">
+            ${winSectionSvg}
+            ${activeSolarSvg}
+          </g>
         </svg>
       `;
     }
 
-    // ----------------- TAB 03: MÅNEDLIG VARME- & EL-BALANCE (12 MDR) -----------------
+    // ----------------- TAB 03: ÅRSPROFIL (12 MÅNEDER — REN ARKITEKTURPLANCHE) -----------------
     function buildTab03MonthlySVG() {
       const m = MODEL;
       const t = m.theme;
-      const showUnutil = m.showUnutilized;
-      const W = 1320;
-      const H = 768;
+      const W = 1280;
+      const H = 668;
+      const plotX = 64;
+      const plotW = 1190;
+      const colStep = plotW / 12;
 
-      // ---- 1. TOP CHART: MÅNEDLIG VARMEBALANCE (RUM + VBV) ----
-      const c1X = 76;
-      const c1Y = 66;
-      const c1W = 1206;
-      const c1H = 258;
+      // ---- PANEL A: MÅNEDLIGT VARMEBEHOV & DÆKNING ----
+      const c1Y = 74;
+      const c1H = 224;
       const c1Base = c1Y + c1H;
 
       const maxHeatM = Math.max(
-        ...m.monthly.map(mo => Math.max(
-          mo.mTotalHeatDemand,
-          mo.mUtilGains + mo.mSolfanger + mo.mSupplyHeat + (showUnutil ? mo.mUnutilGains : 0)
-        ) * 1.08),
-        6
+        ...m.monthly.map(mo => Math.max(mo.mTotalHeatDemand, (mo.mSupplyRoom || 0) + (mo.mSupplyDHW || 0) + mo.mSolfanger)),
+        2.0
       );
-      const hAx = niceAxis(maxHeatM, 5);
-      const hScale = c1H / hAx.niceMax;
-      const colStep = c1W / 12;
+      const hAx = niceAxis(maxHeatM * 1.06, 4);
+      const hSy = c1H / hAx.niceMax;
 
       const hGrid = hAx.ticks.map(tk => {
-        const gy = c1Base - tk * hScale;
+        const gy = c1Base - tk * hSy;
         return `
-          <line x1="${c1X}" y1="${gy}" x2="${c1X + c1W}" y2="${gy}" stroke="#e7e3da" stroke-width="1" stroke-dasharray="3 3"/>
-          <text x="${c1X - 10}" y="${gy + 3}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#5e5a52">${fmt(tk, hAx.step < 1 ? 1 : 0)}</text>
+          <line x1="${plotX}" y1="${gy.toFixed(1)}" x2="${plotX + plotW}" y2="${gy.toFixed(1)}" stroke="#ece9e2" stroke-width="1"/>
+          <text x="${plotX - 10}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#7a756c">${fmt(tk, hAx.step < 1 ? 1 : 0)}</text>
         `;
       }).join('');
 
-      const hBars = m.monthly.map((mo, i) => {
-        const x = c1X + i * colStep + 18;
-        const bw = 26;
-        const hSpace = mo.mSpaceLoss * hScale;
-        const hDHW = mo.mDHWGross * hScale;
-        const hTotalDem = hSpace + hDHW;
+      const grossLinePts = m.monthly.map((mo, i) => {
+        const cx = plotX + i * colStep + colStep / 2;
+        const gy = c1Base - mo.mTotalHeatDemand * hSy;
+        return `${cx.toFixed(1)},${gy.toFixed(1)}`;
+      }).join(' ');
 
-        const hUtil = mo.mUtilGains * hScale;
-        const hSC = mo.mSolfanger * hScale;
-        const hSup = mo.mSupplyHeat * hScale;
-        const hUnutil = showUnutil ? (mo.mUnutilGains * hScale) : 0;
-        const hRightTop = hUtil + hSC + hSup + hUnutil;
+      const bwH = 44;
+      const hBars = m.monthly.map((mo, i) => {
+        const cx = plotX + i * colStep + colStep / 2;
+        const x = cx - bwH / 2;
+        const vDhw = mo.mSupplyDHW ?? mo.mRemDHW;
+        const vSc = mo.mSolfanger || 0;
+        const vRoom = mo.mSupplyRoom ?? Math.max(0, mo.mNetSpace - Math.max(0, vSc - (mo.mDHWGross - mo.mRemDHW)));
+        const hDhw = Math.max(0, vDhw * hSy);
+        const hSc = Math.max(0, vSc * hSy);
+        const hRoom = Math.max(0, vRoom * hSy);
+        const totBarH = hDhw + hSc + hRoom;
+        const totVal = vDhw + vSc + vRoom;
+        const grossY = c1Base - mo.mTotalHeatDemand * hSy;
+        const barTopY = c1Base - totBarH;
+        const lblClear = (barTopY - grossY) > 16 || (grossY - barTopY) > 6;
 
         return `
           <g>
-            <!-- Venstre søjle: Brutto behov (Rumtab + VBV) -->
-            <rect x="${x}" y="${c1Base - hSpace}" width="${bw}" height="${hSpace}" fill="${t.lossTrans}"/>
-            <rect x="${x}" y="${c1Base - hTotalDem}" width="${bw}" height="${hDHW}" rx="1.5" fill="${t.lossDHW}"/>
-            <line x1="${x}" y1="${c1Base - hSpace}" x2="${x + bw}" y2="${c1Base - hSpace}" stroke="#ffffff" stroke-width="1"/>
-            <text x="${x + bw / 2}" y="${c1Base - hTotalDem - 5}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.8" font-weight="700" fill="#1f1e1b">${fmt(mo.mTotalHeatDemand, 1)}</text>
-
-            <!-- Højre søjle: Dækning (Gratisvarme + Solfanger + Tilført varme) -->
-            <rect x="${x + bw + 5}" y="${c1Base - hUtil}" width="${bw}" height="${hUtil}" fill="${t.solarPassiv}"/>
-            ${hSC > 0.3 ? `<rect x="${x + bw + 5}" y="${c1Base - hUtil - hSC}" width="${bw}" height="${hSC}" fill="${t.solarThermal}"/>` : ''}
-            ${hSup > 0.3 ? `<rect x="${x + bw + 5}" y="${c1Base - hUtil - hSC - hSup}" width="${bw}" height="${hSup}" rx="1.5" fill="${t.supplyHeat}"/>` : ''}
-            ${hUnutil > 0.5 ? `<rect x="${x + bw + 5}" y="${c1Base - hRightTop}" width="${bw}" height="${hUnutil}" rx="1.5" fill="${t.unutilized}" fill-opacity="0.72" stroke="#9e988e" stroke-width="0.8" stroke-dasharray="2 2"/>` : ''}
-            ${hSup > 15 ? `<text x="${x + bw + 5 + bw / 2}" y="${c1Base - hUtil - hSC - hSup / 2 + 3}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.2" font-weight="700" fill="#ffffff">${fmt(mo.mSupplyHeat, 1)}</text>` : ''}
-
-            <text x="${x + bw + 2}" y="${c1Base + 16}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700" fill="#1f1e1b">${mo.month}</text>
-            <text x="${x + bw + 2}" y="${c1Base + 29}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" fill="#7a756c">${fmt(mo.tOut, 1)}°C</text>
-            <text x="${x + bw + 2}" y="${c1Base + 41}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="600" fill="${t.supplyHeat}">Tilf: ${fmt(mo.mSupplyHeat, 1)}</text>
+            ${hDhw > 0.3 ? `<rect x="${x.toFixed(1)}" y="${(c1Base - hDhw).toFixed(1)}" width="${bwH}" height="${hDhw.toFixed(1)}" fill="${t.lossDHW}"/>` : ''}
+            ${hSc > 0.3 ? `<rect x="${x.toFixed(1)}" y="${(c1Base - hDhw - hSc).toFixed(1)}" width="${bwH}" height="${hSc.toFixed(1)}" fill="${t.solarThermal}"/>` : ''}
+            ${hRoom > 0.3 ? `<rect x="${x.toFixed(1)}" y="${(c1Base - totBarH).toFixed(1)}" width="${bwH}" height="${hRoom.toFixed(1)}" rx="1.5" fill="${t.supplyHeat}"/>` : ''}
+            ${(totVal >= 0.3 && lblClear) ? `<text x="${cx.toFixed(1)}" y="${(barTopY - 6).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="700" fill="#1f1e1b">${fmt(totVal, 1)}</text>` : ''}
+            <text x="${cx.toFixed(1)}" y="${c1Base + 18}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="#3d3a34">${mo.month}</text>
           </g>
         `;
       }).join('');
 
-      // ---- 2. BOTTOM CHART: MÅNEDLIG EL-BALANCE (BYGNINGSDRIFT VS. SOLCELLER) ----
-      const c2X = 76;
-      const c2Y = 445;
-      const c2W = 1206;
-      const c2H = 225;
+      const heatLegItems = [];
+      if (m.netSpaceHeatDemand >= 0.05) heatLegItems.push({ label: `Rum (${m.roomSupplyName})`, color: t.supplyHeat });
+      if (m.remDHWDemand >= 0.05) heatLegItems.push({ label: `VBV (${m.dhwSupplyName})`, color: t.lossDHW });
+      if (m.hasSolarThermal) heatLegItems.push({ label: 'Solvarme', color: t.solarThermal });
+      heatLegItems.push({ label: 'Brutto varmetab (før gratisvarme)', color: '#8c877d', dashed: true });
+
+      // ---- PANEL B: MÅNEDLIG BYGNINGS-EL & SOLCELLER ----
+      const pBTop = 354;
+      const c2Y = 424;
+      const c2H = 192;
       const c2Base = c2Y + c2H;
 
-      const maxElM = Math.max(...m.monthly.map(mo => Math.max(mo.mTotalEl, mo.mPV)), 0.8);
+      const maxElM = Math.max(...m.monthly.map(mo => Math.max(mo.mTotalEl, m.hasPV ? mo.mPV : 0)), 0.4);
       const elAx = niceAxis(maxElM * 1.08, 4);
-      const elScale = c2H / elAx.niceMax;
+      const elSy = c2H / elAx.niceMax;
 
       const elGrid = elAx.ticks.map(tk => {
-        const gy = c2Base - tk * elScale;
+        const gy = c2Base - tk * elSy;
         return `
-          <line x1="${c2X}" y1="${gy}" x2="${c2X + c2W}" y2="${gy}" stroke="#e7e3da" stroke-width="1" stroke-dasharray="3 3"/>
-          <text x="${c2X - 10}" y="${gy + 3}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#5e5a52">${fmt(tk, elAx.step < 0.5 ? 2 : 1)}</text>
+          <line x1="${plotX}" y1="${gy.toFixed(1)}" x2="${plotX + plotW}" y2="${gy.toFixed(1)}" stroke="#ece9e2" stroke-width="1"/>
+          <text x="${plotX - 10}" y="${(gy + 3.5).toFixed(1)}" text-anchor="end" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#7a756c">${fmt(tk, elAx.step < 0.5 ? 2 : 1)}</text>
         `;
       }).join('');
 
       const elBars = m.monthly.map((mo, i) => {
-        const x = c2X + i * colStep + 14;
-        const bw = 20;
-        const hHpEl = mo.mHpEl * elScale;
-        const hDirectEl = (mo.mDirectEl || 0) * elScale;
-        const hAuxEl = mo.mAuxEl * elScale;
-        const hTotEl = hHpEl + hDirectEl + hAuxEl;
+        const cx = plotX + i * colStep + colStep / 2;
+        const hEl = Math.max(0, mo.mTotalEl * elSy);
+        const hPv = m.hasPV ? Math.max(0, mo.mPV * elSy) : 0;
+        const dec = elAx.niceMax < 1.5 ? 2 : 1;
 
-        const hSelf = mo.mPVSelf * elScale;
-        const hBuy = mo.mGridBuy * elScale;
-        const hExp = mo.mPVExport * elScale;
-
+        if (m.hasPV) {
+          const bw = 22;
+          const x1 = cx - bw - 2;
+          const x2 = cx + 2;
+          return `
+            <g>
+              <rect x="${x1.toFixed(1)}" y="${(c2Base - hEl).toFixed(1)}" width="${bw}" height="${hEl.toFixed(1)}" rx="1.5" fill="${t.supplyEl}"/>
+              <rect x="${x2.toFixed(1)}" y="${(c2Base - hPv).toFixed(1)}" width="${bw}" height="${hPv.toFixed(1)}" rx="1.5" fill="${t.solarPV}"/>
+              ${hEl >= 16 ? `<text x="${(x1 + bw / 2).toFixed(1)}" y="${(c2Base - hEl - 5).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="600" fill="#3e6278">${fmt(mo.mTotalEl, dec)}</text>` : ''}
+              ${hPv >= 16 ? `<text x="${(x2 + bw / 2).toFixed(1)}" y="${(c2Base - hPv - 5).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.5" font-weight="600" fill="#21633b">${fmt(mo.mPV, dec)}</text>` : ''}
+              <text x="${cx.toFixed(1)}" y="${c2Base + 18}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="#3d3a34">${mo.month}</text>
+            </g>
+          `;
+        }
+        const bw = 42;
+        const x1 = cx - bw / 2;
         return `
           <g>
-            <!-- Søjle 1: Elbehov (VP + El-VBV/varme + Pumper/Vent) -->
-            <rect x="${x}" y="${c2Base - hHpEl}" width="${bw}" height="${hHpEl}" fill="${t.supplyEl}"/>
-            <rect x="${x}" y="${c2Base - hHpEl - hDirectEl}" width="${bw}" height="${hDirectEl}" fill="#4c738c"/>
-            <rect x="${x}" y="${c2Base - hTotEl}" width="${bw}" height="${hAuxEl}" rx="1.5" fill="#7c9eb2"/>
-            ${mo.mTotalEl >= 0.05 ? `<text x="${x + bw / 2}" y="${c2Base - hTotEl - 5}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.2" font-weight="700" fill="#3e6278">${fmt(mo.mTotalEl, 2)}</text>` : ''}
-
-            <!-- Søjle 2: Dækning (PV egetforbrug + Køb fra elnet) -->
-            <rect x="${x + bw + 3}" y="${c2Base - hSelf}" width="${bw}" height="${hSelf}" fill="${t.solarPV}"/>
-            <rect x="${x + bw + 3}" y="${c2Base - hSelf - hBuy}" width="${bw}" height="${hBuy}" rx="1.5" fill="#b4bdc4"/>
-
-            <!-- Søjle 3: Eksporteret solcellestrøm -->
-            ${hExp > 0.4 ? `
-              <rect x="${x + (bw + 3) * 2}" y="${c2Base - hExp}" width="16" height="${hExp}" rx="1.5" fill="${t.pvExport}"/>
-              <text x="${x + (bw + 3) * 2 + 8}" y="${c2Base - hExp - 5}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.2" font-weight="700" fill="#21633b">+${fmt(mo.mPVExport, 2)}</text>
-            ` : ''}
-
-            <text x="${x + 28}" y="${c2Base + 16}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="700" fill="#1f1e1b">${mo.month}</text>
-            <text x="${x + 28}" y="${c2Base + 29}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="8.2" fill="${mo.mPVExport > 0.02 ? '#21633b' : '#5e5a52'}">${mo.mPVExport > 0.02 ? `Eks: ${fmt(mo.mPVExport, 2)}` : `Køb: ${fmt(mo.mGridBuy, 2)}`}</text>
+            <rect x="${x1.toFixed(1)}" y="${(c2Base - hEl).toFixed(1)}" width="${bw}" height="${hEl.toFixed(1)}" rx="1.5" fill="${t.supplyEl}"/>
+            ${mo.mTotalEl >= 0.03 ? `<text x="${cx.toFixed(1)}" y="${(c2Base - hEl - 6).toFixed(1)}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" font-weight="700" fill="#1f1e1b">${fmt(mo.mTotalEl, dec)}</text>` : ''}
+            <text x="${cx.toFixed(1)}" y="${c2Base + 18}" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="10" font-weight="600" fill="#3d3a34">${mo.month}</text>
           </g>
         `;
       }).join('');
+
+      const elLegItems = [{ label: 'Bygnings-el', color: t.supplyEl }];
+      if (m.hasPV) elLegItems.push({ label: 'Solceller (PV)', color: t.solarPV });
 
       return `
         <svg id="mainPlancheSvg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
           <rect width="${W}" height="${H}" fill="#ffffff"/>
 
-          <!-- CHART 1: VARMEBALANCE -->
-          <text x="24" y="28" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" fill="#c85a3d">A // MÅNEDLIG VARMEBALANCE — RUMOPVARMNING &amp; VARMT BRUGSVAND (KWH_TH/M² PR. MÅNED)</text>
-          <text x="24" y="45" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#5e5a52">Venstre søjle: Brutto varmetab (Rum + VBV) · Højre søjle: Dækning (Nyttiggjort gratisvarme + Solfanger + Tilført varme). Sammenhængende højde = energibalance.</text>
-
-          <!-- Legend Chart 1 -->
-          <g font-family="IBM Plex Mono, monospace" font-size="9" fill="#1f1e1b">
-            <rect x="650" y="18" width="12" height="9" fill="${t.lossTrans}"/><text x="666" y="26">Rumtab</text>
-            <rect x="720" y="18" width="12" height="9" fill="${t.lossDHW}"/><text x="736" y="26">VBV inkl. tab</text>
-            <rect x="820" y="18" width="12" height="9" fill="${t.solarPassiv}"/><text x="836" y="26">Nyttiggjort gratisvarme</text>
-            <rect x="975" y="18" width="12" height="9" fill="${t.solarThermal}"/><text x="991" y="26">Solfanger</text>
-            <rect x="1062" y="18" width="12" height="9" fill="${t.supplyHeat}"/><text x="1078" y="26">Tilført varme</text>
-            ${showUnutil ? `<rect x="1165" y="18" width="12" height="9" fill="${t.unutilized}" stroke="#9e988e" stroke-dasharray="2 1"/><text x="1181" y="26">Udluftet</text>` : ''}
+          <g data-panel="A" data-title="Månedlig Varme" data-bounds="0,0,${W},344">
+            <text x="24" y="28" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="800" fill="#1f1e1b">Månedligt varmebehov</text>
+            ${drawInlineLegend(heatLegItems, W - 24, 27)}
+            <text x="24" y="48" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#5e5a52">Årstotal: Rum ${fmt(m.netSpaceHeatDemand)} · VBV ${fmt(m.totalDHWGross)} kWh/m²${m.hasSolarThermal ? ` · Heraf solvarme ${fmt(m.utilizedSolfanger)} kWh/m²` : ''} · Enhed: kWh/m² pr. måned</text>
+            ${hGrid}
+            <line x1="${plotX}" y1="${c1Base}" x2="${plotX + plotW}" y2="${c1Base}" stroke="#1f1e1b" stroke-width="1.2"/>
+            ${hBars}
+            <polyline points="${grossLinePts}" fill="none" stroke="#8c877d" stroke-width="1.8" stroke-dasharray="5 4"/>
           </g>
 
-          <rect x="${c1X}" y="${c1Y}" width="${c1W}" height="${c1H}" fill="#fcfbf9" stroke="#e4e0d5"/>
-          ${hGrid}
-          <line x1="${c1X}" y1="${c1Base}" x2="${c1X + c1W}" y2="${c1Base}" stroke="#1f1e1b" stroke-width="1.3"/>
-          <text x="${c1X - 42}" y="${c1Y + c1H / 2}" transform="rotate(-90 ${c1X - 42} ${c1Y + c1H / 2})" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#5e5a52">kWh/m² pr. md</text>
-          ${hBars}
+          <line x1="24" y1="348" x2="${W - 24}" y2="348" stroke="#e4e0d5" stroke-width="1"/>
 
-          <line x1="24" y1="386" x2="${W - 24}" y2="386" stroke="#dedad0" stroke-width="1"/>
-
-          <!-- CHART 2: ELBALANCE -->
-          <text x="24" y="410" font-family="IBM Plex Mono, monospace" font-size="11" font-weight="700" fill="#3e6278">B // MÅNEDLIG EL-BALANCE — BYGNINGSDRIFT VS. SOLCELLER (KWH_EL/M² PR. MÅNED)</text>
-          <text x="24" y="427" font-family="Plus Jakarta Sans, sans-serif" font-size="10.5" fill="#5e5a52">Søjle 1: Bygningens elbehov (${fmt(m.totalBuildingEl)} kWh/m²) · Søjle 2: Dækning (${fmt(m.pvSelfUsed)} PV egetforbrug + ${fmt(m.purchasedEl)} køb) · Søjle 3: PV eksport (${fmt(m.pvExported)})</text>
-
-          <!-- Legend Chart 2 -->
-          <g font-family="IBM Plex Mono, monospace" font-size="9" fill="#1f1e1b">
-            <rect x="640" y="400" width="12" height="9" fill="${t.supplyEl}"/><text x="656" y="408">VP-el</text>
-            <rect x="698" y="400" width="12" height="9" fill="#4c738c"/><text x="714" y="408">El-VBV/varme</text>
-            <rect x="794" y="400" width="12" height="9" fill="#7c9eb2"/><text x="810" y="408">Pumper/Vent</text>
-            <rect x="885" y="400" width="12" height="9" fill="${t.solarPV}"/><text x="901" y="408">PV egetforbrug</text>
-            <rect x="992" y="400" width="12" height="9" fill="#b4bdc4"/><text x="1008" y="408">Køb fra net</text>
-            <rect x="1083" y="400" width="12" height="9" fill="${t.pvExport}"/><text x="1099" y="408">PV eksport til net</text>
+          <g data-panel="B" data-title="${m.hasPV ? 'Månedlig El & PV' : 'Månedlig El'}" data-bounds="0,${pBTop},${W},${H - pBTop}">
+            <text x="24" y="${pBTop + 28}" font-family="Plus Jakarta Sans, sans-serif" font-size="14.5" font-weight="800" fill="#1f1e1b">${m.hasPV ? 'Månedlig bygnings-el &amp; solceller' : 'Månedlig bygnings-el'}</text>
+            ${drawInlineLegend(elLegItems, W - 24, pBTop + 27)}
+            <text x="24" y="${pBTop + 48}" font-family="IBM Plex Mono, monospace" font-size="10.5" fill="#5e5a52">Årstotal: Bygnings-el ${fmt(m.totalBuildingEl)} kWh/m²${m.hasPV ? ` · Solceller ${fmt(m.solceller)} kWh/m² (egetforbrug ${fmt(m.pvSelfUsed)} · eksport ${fmt(m.pvExported)})` : ''} · Enhed: kWh el/m² pr. måned</text>
+            ${elGrid}
+            <line x1="${plotX}" y1="${c2Base}" x2="${plotX + plotW}" y2="${c2Base}" stroke="#1f1e1b" stroke-width="1.2"/>
+            ${elBars}
           </g>
-
-          <rect x="${c2X}" y="${c2Y}" width="${c2W}" height="${c2H}" fill="#fcfbf9" stroke="#e4e0d5"/>
-          ${elGrid}
-          <line x1="${c2X}" y1="${c2Base}" x2="${c2X + c2W}" y2="${c2Base}" stroke="#1f1e1b" stroke-width="1.3"/>
-          <text x="${c2X - 42}" y="${c2Y + c2H / 2}" transform="rotate(-90 ${c2X - 42} ${c2Y + c2H / 2})" text-anchor="middle" font-family="IBM Plex Mono, monospace" font-size="9.5" fill="#5e5a52">kWh_el/m² pr. md</text>
-          ${elBars}
         </svg>
       `;
     }
@@ -6238,7 +6154,14 @@
         const parts = [];
         if (bexmlFiles.length) {
           const lastBexml = bexmlFiles[bexmlFiles.length - 1];
-          parts.push(`<strong>${svgEsc(lastBexml.name)}</strong> (${BEXML_DATA.pvUnits.length} solcelleanlæg · ${BEXML_DATA.scUnits.length} solfanger)`);
+          const activePvCnt = BEXML_DATA.pvUnits.filter(u => u.activeAreaM2 > 0).length;
+          const activeScCnt = BEXML_DATA.scUnits.filter(u => u.activeAreaM2 > 0).length;
+          const sysInfo = [
+            MODEL.supplyName,
+            activePvCnt ? `${activePvCnt} PV` : null,
+            activeScCnt ? `${activeScCnt} solfanger` : null
+          ].filter(Boolean).join(' · ');
+          parts.push(`<strong>${svgEsc(lastBexml.name)}</strong> (${svgEsc(sysInfo)})`);
         }
         if (resFiles.length) {
           const lastRes = resFiles[resFiles.length - 1];
@@ -6250,6 +6173,44 @@
       }
     }
 
+    function getExportBaseName() {
+      return (MODEL.bexml ? MODEL.bexml.fileName : (MODEL.resData ? MODEL.resData.fileName : 'Be18')).replace(/\.(bexml|xml|be18)$/i, '');
+    }
+
+    function serializeSvgToFile(svgString, filename, format, widthPx, heightPx) {
+      if (format === 'svg') {
+        const blob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = filename;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+        return;
+      }
+      const img = new Image();
+      const svgBlob = new Blob([svgString], { type: 'image/svg+xml;charset=utf-8' });
+      const url = URL.createObjectURL(svgBlob);
+      img.onload = function() {
+        const scale = 3;
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.round(widthPx * scale);
+        canvas.height = Math.round(heightPx * scale);
+        const ctx = canvas.getContext('2d');
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        URL.revokeObjectURL(url);
+        const a = document.createElement('a');
+        a.download = filename;
+        a.href = canvas.toDataURL('image/png');
+        a.click();
+      };
+      img.src = url;
+    }
+
     function exportSVG() {
       const svgEl = document.getElementById('mainPlancheSvg');
       if (!svgEl) {
@@ -6258,18 +6219,10 @@
       }
       const serializer = new XMLSerializer();
       let source = serializer.serializeToString(svgEl);
-      if (!source.match(/^<svg[^>]+xmlns="http\:\/\/www\.w3\.org\/2000\/svg"/)) {
+      if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
         source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
       }
-      const blob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      const baseName = (MODEL.bexml ? MODEL.bexml.fileName : (MODEL.resData ? MODEL.resData.fileName : 'Be18')).replace(/\.(bexml|xml|be18)$/i, '');
-      a.download = `Be18_Planche_Tab${currentTab}_${baseName}.svg`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
+      serializeSvgToFile(source, `Be18_Tab${currentTab}_${getExportBaseName()}.svg`, 'svg');
     }
 
     function exportPNG() {
@@ -6279,25 +6232,27 @@
         return;
       }
       const serializer = new XMLSerializer();
-      const source = serializer.serializeToString(svgEl);
-      const img = new Image();
-      const svgBlob = new Blob([source], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(svgBlob);
-      img.onload = function() {
-        const canvas = document.createElement('canvas');
-        canvas.width = 2560;
-        canvas.height = Math.round(2560 * (svgEl.viewBox.baseVal.height / svgEl.viewBox.baseVal.width));
-        const ctx = canvas.getContext('2d');
-        ctx.fillStyle = '#ffffff';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-        URL.revokeObjectURL(url);
-        const a = document.createElement('a');
-        a.download = `Be18_Planche_Tab${currentTab}.png`;
-        a.href = canvas.toDataURL('image/png');
-        a.click();
-      };
-      img.src = url;
+      let source = serializer.serializeToString(svgEl);
+      if (!source.match(/^<svg[^>]+xmlns="http:\/\/www\.w3\.org\/2000\/svg"/)) {
+        source = source.replace(/^<svg/, '<svg xmlns="http://www.w3.org/2000/svg"');
+      }
+      const vb = svgEl.viewBox.baseVal;
+      serializeSvgToFile(source, `Be18_Tab${currentTab}_${getExportBaseName()}_3x.png`, 'png', vb.width, vb.height);
+    }
+
+    function exportPanel(panelId, format) {
+      const svgEl = document.getElementById('mainPlancheSvg');
+      if (!svgEl) return;
+      const g = svgEl.querySelector(`g[data-panel="${panelId}"]`);
+      if (!g) return;
+      const bounds = (g.getAttribute('data-bounds') || '0,0,1280,400').split(',').map(Number);
+      const [bx, by, bw, bh] = bounds;
+      const titleSlug = (g.getAttribute('data-title') || panelId).replace(/[^a-z0-9æøå]+/gi, '_').replace(/^_|_$/g, '');
+      const serializer = new XMLSerializer();
+      const inner = serializer.serializeToString(g);
+      const standaloneSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${bx} ${by} ${bw} ${bh}" width="${bw}" height="${bh}"><rect x="${bx}" y="${by}" width="${bw}" height="${bh}" fill="#ffffff"/>${inner}</svg>`;
+      const ext = format === 'svg' ? '.svg' : '_3x.png';
+      serializeSvgToFile(standaloneSvg, `Be18_Tab${currentTab}_${titleSlug}_${getExportBaseName()}${ext}`, format, bw, bh);
     }
 
     window.addEventListener('DOMContentLoaded', () => {
